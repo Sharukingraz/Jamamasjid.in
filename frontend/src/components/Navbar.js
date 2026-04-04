@@ -38,8 +38,8 @@ const Navbar = () => {
               {t('home', language)}
             </Link>
             <Link
-              to="/ramzan-challenge"
-              data-testid="nav-ramzan-link"
+              to="/salah-challenge"
+              data-testid="nav-salah-link"
               className="text-slate-700 hover:text-emerald-700 font-medium transition-colors"
             >
               {t('ramzanChallenge', language)}
@@ -95,7 +95,7 @@ const Navbar = () => {
             </Link>
             
             <Link
-              to="/ramzan-challenge"
+              to="/salah-challenge"
               className="block py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors"
               onClick={() => setIsOpen(false)}
             >

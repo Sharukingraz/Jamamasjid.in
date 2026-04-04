@@ -19,7 +19,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/ramzan-challenge" element={<RamzanChallengePage />} />
+            <Route path="/salah-challenge" element={<RamzanChallengePage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/committee" element={<CommitteePage />} />
             <Route path="/imam" element={<ImamPage />} />

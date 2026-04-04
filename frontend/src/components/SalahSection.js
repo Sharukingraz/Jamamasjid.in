@@ -5,11 +5,11 @@ import { Card } from "./ui/card";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
 
-const RamzanSection = () => {
+const SalahSection = () => {
   const { language } = useLanguage();
   
   return (
-    <Card data-testid="ramzan-section" className="bg-gradient-to-br from-purple-50 to-white p-8 rounded-2xl shadow-lg border-2 border-purple-100">
+    <Card data-testid="salah-section" className="bg-gradient-to-br from-purple-50 to-white p-8 rounded-2xl shadow-lg border-2 border-purple-100">
       <div className="flex flex-col md:flex-row items-center gap-8">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-4">
@@ -37,9 +37,9 @@ const RamzanSection = () => {
               <span className="text-sm font-medium text-purple-900">{t('taraweeh', language)}</span>
             </div>
           </div>
-          <Link to="/ramzan-challenge">
+          <Link to="/salah-challenge">
             <Button
-              data-testid="view-ramzan-challenge-button"
+              data-testid="view-salah-challenge-button"
               className="bg-purple-700 hover:bg-purple-800 text-white px-8 py-6 text-lg rounded-full shadow-lg hover:shadow-purple-200 transition-all"
             >
               {t('viewChallengeTracker', language)}
@@ -59,4 +59,4 @@ const RamzanSection = () => {
   );
 };
 
-export default RamzanSection;
+export default SalahSection;

@@ -38,7 +38,7 @@ const RamzanChallengePage = () => {
       setChallenges(response.data);
     } catch (error) {
       console.error('Error fetching challenges:', error);
-      toast.error('Failed to load Ramzan challenges');
+      toast.error('Failed to load Salah challenges');
     }
   };
 
@@ -110,7 +110,7 @@ const RamzanChallengePage = () => {
             return (
               <Card
                 key={challenge.day}
-                data-testid={`ramzan-day-${challenge.day}`}
+                data-testid={`salah-day-${challenge.day}`}
                 className={`p-6 transition-all duration-300 hover:shadow-xl ${
                   allCompleted ? 'bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-300' : 'bg-white'
                 }`}

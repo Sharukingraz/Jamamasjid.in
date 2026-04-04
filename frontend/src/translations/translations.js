@@ -2,7 +2,7 @@ export const translations = {
   en: {
     // Navbar
     home: 'Home',
-    ramzanChallenge: 'Ramzan Challenge',
+    ramzanChallenge: 'Salah Challenge',
     admin: 'Admin',
     language: 'Language',
     
@@ -29,17 +29,17 @@ export const translations = {
     comingSoon: 'Coming Soon',
     donationComingSoon: 'Donation feature will be available soon',
     
-    // Ramzan Section
-    thirtyDaysChallenge: '30 Days Ramzan Challenge',
-    ramzanDescription: 'Track your daily spiritual goals throughout the blessed month of Ramzan. Complete challenges including 5 times prayer, Quran recitation, and Taraweeh.',
+    // Salah Section
+    thirtyDaysChallenge: '30 Days Salah Challenge',
+    ramzanDescription: 'Track your daily namaz and spiritual goals. Vote for your prayers - complete challenges including 5 times prayer, Quran recitation, and Taraweeh.',
     fiveTimesPrayer: '5 Times Prayer',
     quranRecitation: 'Quran Recitation',
     taraweeh: 'Taraweeh',
     viewChallengeTracker: 'View Challenge Tracker',
     daysOfGrowth: 'Days of Growth',
     
-    // Ramzan Challenge Page
-    trackSpiritualJourney: 'Track your daily spiritual journey throughout the blessed month of Ramzan',
+    // Salah Challenge Page
+    trackSpiritualJourney: 'Track your daily namaz and vote for your prayers. Complete your spiritual journey.',
     day: 'Day',
     complete: 'Complete!',
     progress: 'Progress',
@@ -206,7 +206,7 @@ export const translations = {
   ur: {
     // Navbar
     home: 'ہوم',
-    ramzanChallenge: 'رمضان چیلنج',
+    ramzanChallenge: 'نماز چیلنج',
     admin: 'ایڈمن',
     language: 'زبان',
     
@@ -234,8 +234,8 @@ export const translations = {
     donationComingSoon: 'عطیہ کی سہولت جلد دستیاب ہوگی',
     
     // Ramzan Section
-    thirtyDaysChallenge: '30 دن رمضان چیلنج',
-    ramzanDescription: 'رمضان کے مبارک مہینے میں اپنے روزانہ کے روحانی اہداف کو ٹریک کریں۔ پانچ وقت کی نماز، قرآن کی تلاوت، اور تراویح کے چیلنج مکمل کریں۔',
+    thirtyDaysChallenge: '30 دن نماز چیلنج',
+    ramzanDescription: 'اپنی روزانہ نماز اور روحانی اہداف کو ٹریک کریں۔ اپنی نمازوں کے لیے ووٹ کریں - پانچ وقت کی نماز، قرآن کی تلاوت، اور تراویح کے چیلنج مکمل کریں۔',
     fiveTimesPrayer: '5 وقت کی نماز',
     quranRecitation: 'قرآن کی تلاوت',
     taraweeh: 'تراویح',
@@ -243,7 +243,7 @@ export const translations = {
     daysOfGrowth: 'ترقی کے دن',
     
     // Ramzan Challenge Page
-    trackSpiritualJourney: 'رمضان کے مبارک مہینے میں اپنے روزانہ کے روحانی سفر کو ٹریک کریں',
+    trackSpiritualJourney: 'اپنی روزانہ نماز کو ٹریک کریں اور اپنی نمازوں کے لیے ووٹ کریں۔ اپنا روحانی سفر مکمل کریں۔',
     day: 'دن',
     complete: 'مکمل!',
     progress: 'پیشرفت',
@@ -410,7 +410,7 @@ export const translations = {
   hi: {
     // Navbar
     home: 'होम',
-    ramzanChallenge: 'रमज़ान चैलेंज',
+    ramzanChallenge: 'नमाज़ चैलेंज',
     admin: 'एडमिन',
     language: 'भाषा',
     
@@ -438,8 +438,8 @@ export const translations = {
     donationComingSoon: 'दान सुविधा जल्द उपलब्ध होगी',
     
     // Ramzan Section
-    thirtyDaysChallenge: '30 दिन रमज़ान चैलेंज',
-    ramzanDescription: 'रमज़ान के पवित्र महीने में अपने दैनिक आध्यात्मिक लक्ष्यों को ट्रैक करें। 5 बार नमाज़, कुरान पाठ, और तरावीह के चैलेंज पूरे करें।',
+    thirtyDaysChallenge: '30 दिन नमाज़ चैलेंज',
+    ramzanDescription: 'अपनी दैनिक नमाज़ और आध्यात्मिक लक्ष्यों को ट्रैक करें। अपनी नमाज़ों के लिए वोट करें - 5 बार नमाज़, कुरान पाठ, और तरावीह के चैलेंज पूरे करें।',
     fiveTimesPrayer: '5 बार नमाज़',
     quranRecitation: 'कुरान पाठ',
     taraweeh: 'तरावीह',
@@ -447,7 +447,7 @@ export const translations = {
     daysOfGrowth: 'विकास के दिन',
     
     // Ramzan Challenge Page
-    trackSpiritualJourney: 'रमज़ान के पवित्र महीने में अपनी दैनिक आध्यात्मिक यात्रा को ट्रैक करें',
+    trackSpiritualJourney: 'अपनी दैनिक नमाज़ को ट्रैक करें और अपनी नमाज़ों के लिए वोट करें। अपनी आध्यात्मिक यात्रा पूरी करें।',
     day: 'दिन',
     complete: 'पूर्ण!',
     progress: 'प्रगति',
