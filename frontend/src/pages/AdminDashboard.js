@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff } from "lucide-react";
+import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -35,6 +35,16 @@ const AdminDashboard = () => {
   const [listPublic, setListPublic] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
+  
+  // Gallery state
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [newGalleryImage, setNewGalleryImage] = useState({
+    image_url: "",
+    title: "",
+    description: ""
+  });
+  const [galleryImagePreview, setGalleryImagePreview] = useState("");
+  const [uploadingGalleryImage, setUploadingGalleryImage] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
@@ -46,6 +56,7 @@ const AdminDashboard = () => {
     fetchSliderItems();
     fetchRegistrations();
     fetchRegistrationSettings();
+    fetchGalleryImages();
   }, []);
 
   const getAuthHeaders = () => {
@@ -167,6 +178,86 @@ const AdminDashboard = () => {
     }
   };
 
+  const fetchGalleryImages = async () => {
+    try {
+      const response = await axios.get(`${API}/gallery`);
+      setGalleryImages(response.data);
+    } catch (error) {
+      console.error('Error fetching gallery images:', error);
+    }
+  };
+
+  const handleGalleryImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file');
+      return;
+    }
+
+    setUploadingGalleryImage(true);
+    const reader = new FileReader();
+    
+    reader.onloadend = () => {
+      setGalleryImagePreview(reader.result);
+      setNewGalleryImage({...newGalleryImage, image_url: ""});
+      setUploadingGalleryImage(false);
+      toast.success('Image uploaded successfully!');
+    };
+    
+    reader.onerror = () => {
+      setUploadingGalleryImage(false);
+      toast.error('Failed to upload image');
+    };
+    
+    reader.readAsDataURL(file);
+  };
+
+  const clearGalleryImageUpload = () => {
+    setGalleryImagePreview("");
+    setNewGalleryImage({...newGalleryImage, image_url: ""});
+  };
+
+  const addGalleryImage = async () => {
+    if (!newGalleryImage.image_url && !galleryImagePreview) {
+      toast.error('Please provide an image URL or upload an image');
+      return;
+    }
+
+    try {
+      const imageData = {
+        ...newGalleryImage,
+        image_url: galleryImagePreview || newGalleryImage.image_url
+      };
+      
+      await axios.post(`${API}/gallery`, imageData, getAuthHeaders());
+      toast.success(t('galleryImageAdded', language));
+      setNewGalleryImage({ image_url: "", title: "", description: "" });
+      setGalleryImagePreview("");
+      fetchGalleryImages();
+    } catch (error) {
+      console.error('Error adding gallery image:', error);
+      toast.error('Failed to add gallery image');
+    }
+  };
+
+  const deleteGalleryImage = async (imageId) => {
+    try {
+      await axios.delete(`${API}/gallery/${imageId}`, getAuthHeaders());
+      toast.success(t('galleryImageDeleted', language));
+      fetchGalleryImages();
+    } catch (error) {
+      console.error('Error deleting gallery image:', error);
+      toast.error('Failed to delete gallery image');
+    }
+  };
+
   const fetchRegistrationSettings = async () => {
     try {
       const response = await axios.get(`${API}/registration-settings`, getAuthHeaders());
@@ -237,9 +328,10 @@ const AdminDashboard = () => {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="prayer-times" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 max-w-2xl">
+          <TabsList className="grid w-full grid-cols-4 max-w-3xl">
             <TabsTrigger value="prayer-times">{t('prayerTimes', language)}</TabsTrigger>
             <TabsTrigger value="slider">{t('heroSlider', language)}</TabsTrigger>
+            <TabsTrigger value="gallery">{t('masjidGallery', language)}</TabsTrigger>
             <TabsTrigger value="registrations">{t('registrations', language)}</TabsTrigger>
           </TabsList>
 

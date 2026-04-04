@@ -138,7 +138,25 @@ export const translations = {
     accepted: 'Accepted',
     rejected: 'Rejected',
     updateStatus: 'Update Status',
-    statusUpdated: 'Status updated successfully'
+    statusUpdated: 'Status updated successfully',
+    
+    // Gallery
+    addGalleryImage: 'Add Gallery Image',
+    currentGalleryImages: 'Current Gallery Images',
+    galleryImageAdded: 'Image added to gallery successfully!',
+    galleryImageDeleted: 'Image deleted from gallery!',
+    noGalleryImages: 'No images in gallery yet',
+    uploadImage: 'Upload Image',
+    maxImageSize: 'Max size: 2MB. Supported formats: JPG, PNG, GIF, WebP',
+    imagePreview: 'Image Preview',
+    description: 'Description',
+    enterImageTitle: 'Enter image title',
+    enterImageDescription: 'Enter image description',
+    noDescription: 'No description',
+    galleryTitle: 'Masjid Gallery',
+    gallerySubtitle: 'Cherished memories and moments from our beloved masjid',
+    loadingGallery: 'Loading gallery...',
+    noImagesYet: 'No images in gallery yet'
   },
   ur: {
     // Navbar
@@ -279,7 +297,25 @@ export const translations = {
     accepted: 'منظور شدہ',
     rejected: 'مسترد',
     updateStatus: 'حیثیت اپ ڈیٹ کریں',
-    statusUpdated: 'حیثیت کامیابی سے اپ ڈیٹ ہو گئی'
+    statusUpdated: 'حیثیت کامیابی سے اپ ڈیٹ ہو گئی',
+    
+    // Gallery
+    addGalleryImage: 'گیلری تصویر شامل کریں',
+    currentGalleryImages: 'موجودہ گیلری تصاویر',
+    galleryImageAdded: 'تصویر گیلری میں کامیابی سے شامل ہو گئی!',
+    galleryImageDeleted: 'تصویر گیلری سے حذف کر دی گئی!',
+    noGalleryImages: 'ابھی گیلری میں کوئی تصویر نہیں',
+    uploadImage: 'تصویر اپ لوڈ کریں',
+    maxImageSize: 'زیادہ سے زیادہ سائز: 2MB۔ سپورٹڈ فارمیٹس: JPG, PNG, GIF, WebP',
+    imagePreview: 'تصویر کا پیش نظارہ',
+    description: 'تفصیل',
+    enterImageTitle: 'تصویر کا عنوان درج کریں',
+    enterImageDescription: 'تصویر کی تفصیل درج کریں',
+    noDescription: 'کوئی تفصیل نہیں',
+    galleryTitle: 'مسجد گیلری',
+    gallerySubtitle: 'ہماری پیاری مسجد کی یادگار لمحات',
+    loadingGallery: 'گیلری لوڈ ہو رہی ہے...',
+    noImagesYet: 'ابھی گیلری میں کوئی تصویر نہیں'
   },
   hi: {
     // Navbar
@@ -420,7 +456,25 @@ export const translations = {
     accepted: 'स्वीकृत',
     rejected: 'अस्वीकृत',
     updateStatus: 'स्थिति अपडेट करें',
-    statusUpdated: 'स्थिति सफलतापूर्वक अपडेट की गई'
+    statusUpdated: 'स्थिति सफलतापूर्वक अपडेट की गई',
+    
+    // Gallery
+    addGalleryImage: 'गैलरी छवि जोड़ें',
+    currentGalleryImages: 'वर्तमान गैलरी छवियां',
+    galleryImageAdded: 'छवि गैलरी में सफलतापूर्वक जोड़ी गई!',
+    galleryImageDeleted: 'छवि गैलरी से हटा दी गई!',
+    noGalleryImages: 'अभी गैलरी में कोई छवि नहीं',
+    uploadImage: 'छवि अपलोड करें',
+    maxImageSize: 'अधिकतम आकार: 2MB। समर्थित प्रारूप: JPG, PNG, GIF, WebP',
+    imagePreview: 'छवि पूर्वावलोकन',
+    description: 'विवरण',
+    enterImageTitle: 'छवि शीर्षक दर्ज करें',
+    enterImageDescription: 'छवि विवरण दर्ज करें',
+    noDescription: 'कोई विवरण नहीं',
+    galleryTitle: 'मस्जिद गैलरी',
+    gallerySubtitle: 'हमारी प्यारी मस्जिद की यादगार पल',
+    loadingGallery: 'गैलरी लोड हो रही है...',
+    noImagesYet: 'अभी गैलरी में कोई छवि नहीं'
   }
 };
 

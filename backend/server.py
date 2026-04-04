@@ -91,6 +91,19 @@ class SliderItemUpdate(BaseModel):
     order: Optional[int] = None
     active: Optional[bool] = None
 
+class GalleryImage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    image_url: str
+    title: Optional[str] = None
+    description: Optional[str] = None
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class GalleryImageCreate(BaseModel):
+    image_url: str
+    title: Optional[str] = None
+    description: Optional[str] = None
+
 class RamzanChallenge(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -377,6 +390,32 @@ async def update_registration_status(registration_id: str, status_update: Regist
         raise HTTPException(status_code=404, detail="Registration not found")
     
     return {"message": "Status updated successfully"}
+
+# Gallery endpoints
+@api_router.get("/gallery", response_model=List[GalleryImage])
+async def get_gallery_images():
+    images = await db.gallery.find({}, {"_id": 0}).sort("uploaded_at", -1).to_list(1000)
+    
+    for item in images:
+        if isinstance(item.get('uploaded_at'), str):
+            item['uploaded_at'] = datetime.fromisoformat(item['uploaded_at'])
+    
+    return images
+
+@api_router.post("/gallery", response_model=GalleryImage)
+async def add_gallery_image(image: GalleryImageCreate, username: str = Depends(verify_token)):
+    gallery_image = GalleryImage(**image.model_dump())
+    doc = gallery_image.model_dump()
+    doc['uploaded_at'] = doc['uploaded_at'].isoformat()
+    await db.gallery.insert_one(doc)
+    return gallery_image
+
+@api_router.delete("/gallery/{image_id}")
+async def delete_gallery_image(image_id: str, username: str = Depends(verify_token)):
+    result = await db.gallery.delete_one({"id": image_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Image not found")
+    return {"message": "Image deleted successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)
