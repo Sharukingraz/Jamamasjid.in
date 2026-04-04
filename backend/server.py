@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,11 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import jwt
+import bcrypt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,52 +21,275 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# JWT Configuration
+SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'your-secret-key-change-in-production')
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
+
+security = HTTPBearer()
+
 # Create the main app without a prefix
 app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Models
+class AdminLogin(BaseModel):
+    username: str
+    password: str
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class AdminUser(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    username: str
+    password_hash: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class PrayerTime(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    fajr: str
+    dhuhr: str
+    asr: str
+    maghrib: str
+    isha: str
+    location: str
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class PrayerTimeUpdate(BaseModel):
+    fajr: str
+    dhuhr: str
+    asr: str
+    maghrib: str
+    isha: str
+    location: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class SliderItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    image_url: str
+    title: Optional[str] = None
+    message: Optional[str] = None
+    order: int = 0
+    active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+class SliderItemCreate(BaseModel):
+    image_url: str
+    title: Optional[str] = None
+    message: Optional[str] = None
+    order: int = 0
+    active: bool = True
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+class SliderItemUpdate(BaseModel):
+    image_url: Optional[str] = None
+    title: Optional[str] = None
+    message: Optional[str] = None
+    order: Optional[int] = None
+    active: Optional[bool] = None
+
+class RamzanChallenge(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    day: int
+    date: str
+    challenges: List[str] = ["5 Times Prayer", "Quran Recitation", "Taraweeh"]
+
+class UserProgress(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    day: int
+    completed_challenges: List[str] = []
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UserProgressUpdate(BaseModel):
+    user_id: str
+    day: int
+    completed_challenges: List[str]
+
+# Helper functions
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username: str = payload.get("sub")
+        if username is None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        return username
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+# Initialize default admin
+async def init_default_admin():
+    admin_exists = await db.admins.find_one({"username": "admin"})
+    if not admin_exists:
+        password_hash = bcrypt.hashpw("admin123".encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+        await db.admins.insert_one({
+            "username": "admin",
+            "password_hash": password_hash
+        })
+        logging.info("Default admin created: username=admin, password=admin123")
+
+# Initialize default prayer times
+async def init_prayer_times():
+    prayer_exists = await db.prayer_times.find_one({})
+    if not prayer_exists:
+        default_prayer = PrayerTime(
+            fajr="05:30",
+            dhuhr="12:30",
+            asr="16:00",
+            maghrib="18:15",
+            isha="19:30",
+            location="Khorad Mahagama Godda, Jharkhand"
+        )
+        doc = default_prayer.model_dump()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        await db.prayer_times.insert_one(doc)
+        logging.info("Default prayer times initialized")
+
+# Routes
+@api_router.post("/admin/login", response_model=Token)
+async def admin_login(credentials: AdminLogin):
+    admin = await db.admins.find_one({"username": credentials.username})
+    if not admin:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    if not bcrypt.checkpw(credentials.password.encode('utf-8'), admin['password_hash'].encode('utf-8')):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     
-    return status_checks
+    access_token = create_access_token(data={"sub": credentials.username})
+    return {"access_token": access_token, "token_type": "bearer"}
+
+@api_router.get("/prayer-times", response_model=PrayerTime)
+async def get_prayer_times():
+    prayer_times = await db.prayer_times.find_one({}, {"_id": 0})
+    if not prayer_times:
+        raise HTTPException(status_code=404, detail="Prayer times not found")
+    
+    if isinstance(prayer_times.get('updated_at'), str):
+        prayer_times['updated_at'] = datetime.fromisoformat(prayer_times['updated_at'])
+    
+    return prayer_times
+
+@api_router.post("/prayer-times", response_model=PrayerTime)
+async def update_prayer_times(prayer_update: PrayerTimeUpdate, username: str = Depends(verify_token)):
+    prayer_time = PrayerTime(**prayer_update.model_dump())
+    doc = prayer_time.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    
+    await db.prayer_times.delete_many({})
+    await db.prayer_times.insert_one(doc)
+    
+    return prayer_time
+
+@api_router.get("/slider", response_model=List[SliderItem])
+async def get_slider_items():
+    items = await db.slider.find({"active": True}, {"_id": 0}).sort("order", 1).to_list(100)
+    
+    for item in items:
+        if isinstance(item.get('created_at'), str):
+            item['created_at'] = datetime.fromisoformat(item['created_at'])
+    
+    return items
+
+@api_router.post("/slider", response_model=SliderItem)
+async def create_slider_item(item: SliderItemCreate, username: str = Depends(verify_token)):
+    slider_item = SliderItem(**item.model_dump())
+    doc = slider_item.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.slider.insert_one(doc)
+    return slider_item
+
+@api_router.put("/slider/{item_id}", response_model=SliderItem)
+async def update_slider_item(item_id: str, item_update: SliderItemUpdate, username: str = Depends(verify_token)):
+    existing_item = await db.slider.find_one({"id": item_id}, {"_id": 0})
+    if not existing_item:
+        raise HTTPException(status_code=404, detail="Slider item not found")
+    
+    update_data = {k: v for k, v in item_update.model_dump().items() if v is not None}
+    if update_data:
+        await db.slider.update_one({"id": item_id}, {"$set": update_data})
+    
+    updated_item = await db.slider.find_one({"id": item_id}, {"_id": 0})
+    if isinstance(updated_item.get('created_at'), str):
+        updated_item['created_at'] = datetime.fromisoformat(updated_item['created_at'])
+    
+    return updated_item
+
+@api_router.delete("/slider/{item_id}")
+async def delete_slider_item(item_id: str, username: str = Depends(verify_token)):
+    result = await db.slider.delete_one({"id": item_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Slider item not found")
+    return {"message": "Slider item deleted successfully"}
+
+@api_router.get("/ramzan-challenge", response_model=List[RamzanChallenge])
+async def get_ramzan_challenges():
+    challenges = await db.ramzan_challenges.find({}, {"_id": 0}).to_list(30)
+    
+    if not challenges:
+        # Initialize 30 days of Ramzan
+        challenges = []
+        for day in range(1, 31):
+            challenge = RamzanChallenge(day=day, date=f"Day {day}")
+            doc = challenge.model_dump()
+            await db.ramzan_challenges.insert_one(doc)
+            challenges.append(challenge.model_dump())
+    
+    return challenges
+
+@api_router.get("/ramzan-progress/{user_id}", response_model=List[UserProgress])
+async def get_user_progress(user_id: str):
+    progress = await db.user_progress.find({"user_id": user_id}, {"_id": 0}).to_list(30)
+    
+    for item in progress:
+        if isinstance(item.get('updated_at'), str):
+            item['updated_at'] = datetime.fromisoformat(item['updated_at'])
+    
+    return progress
+
+@api_router.post("/ramzan-progress", response_model=UserProgress)
+async def update_user_progress(progress_update: UserProgressUpdate):
+    existing = await db.user_progress.find_one({
+        "user_id": progress_update.user_id,
+        "day": progress_update.day
+    }, {"_id": 0})
+    
+    if existing:
+        await db.user_progress.update_one(
+            {"user_id": progress_update.user_id, "day": progress_update.day},
+            {"$set": {
+                "completed_challenges": progress_update.completed_challenges,
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        updated = await db.user_progress.find_one({
+            "user_id": progress_update.user_id,
+            "day": progress_update.day
+        }, {"_id": 0})
+        if isinstance(updated.get('updated_at'), str):
+            updated['updated_at'] = datetime.fromisoformat(updated['updated_at'])
+        return updated
+    else:
+        user_progress = UserProgress(**progress_update.model_dump())
+        doc = user_progress.model_dump()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        await db.user_progress.insert_one(doc)
+        return user_progress
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -83,6 +308,12 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def startup_event():
+    await init_default_admin()
+    await init_prayer_times()
+    logger.info("Application started")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

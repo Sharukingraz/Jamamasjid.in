@@ -1,0 +1,246 @@
+export const translations = {
+  en: {
+    // Navbar
+    home: 'Home',
+    ramzanChallenge: 'Ramzan Challenge',
+    admin: 'Admin',
+    language: 'Language',
+    
+    // Hero Slider
+    welcomeToMasjid: 'Welcome to Khorad Masjid',
+    peaceAndBlessings: 'May peace and blessings be upon you',
+    prayerIsKey: 'Prayer is the Key to Paradise',
+    establishPrayer: 'Establish prayer and give zakah',
+    joinDailyPrayers: 'Join Us for Daily Prayers',
+    location: 'Khorad Mahagama Godda, Jharkhand',
+    
+    // Prayer Times
+    prayerTimes: 'Prayer Times',
+    fajr: 'Fajr',
+    dhuhr: 'Dhuhr',
+    asr: 'Asr',
+    maghrib: 'Maghrib',
+    isha: 'Isha',
+    nextPrayer: 'Next Prayer',
+    
+    // Donation
+    supportOurMasjid: 'Support Our Masjid',
+    donationDescription: 'Your contributions help maintain our masjid and support community programs',
+    comingSoon: 'Coming Soon',
+    donationComingSoon: 'Donation feature will be available soon',
+    
+    // Ramzan Section
+    thirtyDaysChallenge: '30 Days Ramzan Challenge',
+    ramzanDescription: 'Track your daily spiritual goals throughout the blessed month of Ramzan. Complete challenges including 5 times prayer, Quran recitation, and Taraweeh.',
+    fiveTimesPrayer: '5 Times Prayer',
+    quranRecitation: 'Quran Recitation',
+    taraweeh: 'Taraweeh',
+    viewChallengeTracker: 'View Challenge Tracker',
+    daysOfGrowth: 'Days of Growth',
+    
+    // Ramzan Challenge Page
+    trackSpiritualJourney: 'Track your daily spiritual journey throughout the blessed month of Ramzan',
+    day: 'Day',
+    complete: 'Complete!',
+    progress: 'Progress',
+    alhamdulillah: 'Alhamdulillah! Challenge completed for Day',
+    
+    // Admin
+    adminLogin: 'Admin Login',
+    enterCredentials: 'Enter your credentials to access the admin dashboard',
+    username: 'Username',
+    password: 'Password',
+    login: 'Login',
+    defaultCredentials: 'Default credentials: admin / admin123',
+    adminDashboard: 'Admin Dashboard',
+    logout: 'Logout',
+    managePrayerTimes: 'Manage Prayer Times',
+    updatePrayerTimes: 'Update Prayer Times',
+    addNewSliderItem: 'Add New Slider Item',
+    imageUrl: 'Image URL',
+    title: 'Title',
+    message: 'Message',
+    order: 'Order',
+    optional: '(Optional)',
+    addSliderItem: 'Add Slider Item',
+    currentSliderItems: 'Current Slider Items',
+    heroSlider: 'Hero Slider',
+    noSliderItems: 'No slider items yet',
+    noTitle: 'No title',
+    noMessage: 'No message',
+    
+    // Footer
+    allRightsReserved: '© 2024 All rights reserved by Salah Accountability Squad',
+    
+    // Language Modal
+    selectLanguage: 'Select Your Language',
+    chooseLanguage: 'Please choose your preferred language',
+    english: 'English',
+    urdu: 'اردو',
+    hindi: 'हिंदी'
+  },
+  ur: {
+    // Navbar
+    home: 'ہوم',
+    ramzanChallenge: 'رمضان چیلنج',
+    admin: 'ایڈمن',
+    language: 'زبان',
+    
+    // Hero Slider
+    welcomeToMasjid: 'خورڈ مسجد میں خوش آمدید',
+    peaceAndBlessings: 'آپ پر سلامتی اور برکتیں ہوں',
+    prayerIsKey: 'نماز جنت کی کنجی ہے',
+    establishPrayer: 'نماز قائم کرو اور زکوٰۃ دو',
+    joinDailyPrayers: 'روزانہ کی نمازوں میں ہمارے ساتھ شامل ہوں',
+    location: 'خورڈ مہاگاما گودا، جھارکھنڈ',
+    
+    // Prayer Times
+    prayerTimes: 'نماز کے اوقات',
+    fajr: 'فجر',
+    dhuhr: 'ظہر',
+    asr: 'عصر',
+    maghrib: 'مغرب',
+    isha: 'عشاء',
+    nextPrayer: 'اگلی نماز',
+    
+    // Donation
+    supportOurMasjid: 'ہماری مسجد کی مدد کریں',
+    donationDescription: 'آپ کی امداد ہماری مسجد کی دیکھ بھال اور کمیونٹی پروگراموں میں مدد کرتی ہے',
+    comingSoon: 'جلد آ رہا ہے',
+    donationComingSoon: 'عطیہ کی سہولت جلد دستیاب ہوگی',
+    
+    // Ramzan Section
+    thirtyDaysChallenge: '30 دن رمضان چیلنج',
+    ramzanDescription: 'رمضان کے مبارک مہینے میں اپنے روزانہ کے روحانی اہداف کو ٹریک کریں۔ پانچ وقت کی نماز، قرآن کی تلاوت، اور تراویح کے چیلنج مکمل کریں۔',
+    fiveTimesPrayer: '5 وقت کی نماز',
+    quranRecitation: 'قرآن کی تلاوت',
+    taraweeh: 'تراویح',
+    viewChallengeTracker: 'چیلنج ٹریکر دیکھیں',
+    daysOfGrowth: 'ترقی کے دن',
+    
+    // Ramzan Challenge Page
+    trackSpiritualJourney: 'رمضان کے مبارک مہینے میں اپنے روزانہ کے روحانی سفر کو ٹریک کریں',
+    day: 'دن',
+    complete: 'مکمل!',
+    progress: 'پیشرفت',
+    alhamdulillah: 'الحمدللہ! دن کا چیلنج مکمل ہو گیا',
+    
+    // Admin
+    adminLogin: 'ایڈمن لاگ ان',
+    enterCredentials: 'ایڈمن ڈیش بورڈ تک رسائی کے لیے اپنی اسناد درج کریں',
+    username: 'صارف نام',
+    password: 'پاس ورڈ',
+    login: 'لاگ ان',
+    defaultCredentials: 'ڈیفالٹ اسناد: admin / admin123',
+    adminDashboard: 'ایڈمن ڈیش بورڈ',
+    logout: 'لاگ آؤٹ',
+    managePrayerTimes: 'نماز کے اوقات کا انتظام',
+    updatePrayerTimes: 'نماز کے اوقات اپ ڈیٹ کریں',
+    addNewSliderItem: 'نیا سلائیڈر آئٹم شامل کریں',
+    imageUrl: 'تصویر کا URL',
+    title: 'عنوان',
+    message: 'پیغام',
+    order: 'ترتیب',
+    optional: '(اختیاری)',
+    addSliderItem: 'سلائیڈر آئٹم شامل کریں',
+    currentSliderItems: 'موجودہ سلائیڈر آئٹمز',
+    heroSlider: 'ہیرو سلائیڈر',
+    noSliderItems: 'ابھی کوئی سلائیڈر آئٹم نہیں',
+    noTitle: 'کوئی عنوان نہیں',
+    noMessage: 'کوئی پیغام نہیں',
+    
+    // Footer
+    allRightsReserved: '© 2024 تمام حقوق محفوظ ہیں صلاح اکاؤنٹیبلٹی اسکواڈ',
+    
+    // Language Modal
+    selectLanguage: 'اپنی زبان منتخب کریں',
+    chooseLanguage: 'براہ کرم اپنی پسندیدہ زبان منتخب کریں',
+    english: 'English',
+    urdu: 'اردو',
+    hindi: 'हिंदी'
+  },
+  hi: {
+    // Navbar
+    home: 'होम',
+    ramzanChallenge: 'रमज़ान चैलेंज',
+    admin: 'एडमिन',
+    language: 'भाषा',
+    
+    // Hero Slider
+    welcomeToMasjid: 'खोरड मस्जिद में आपका स्वागत है',
+    peaceAndBlessings: 'आप पर शांति और आशीर्वाद हो',
+    prayerIsKey: 'नमाज़ स्वर्ग की कुंजी है',
+    establishPrayer: 'नमाज़ स्थापित करें और ज़कात दें',
+    joinDailyPrayers: 'दैनिक नमाज़ों में हमारे साथ शामिल हों',
+    location: 'खोरड महागामा गोड्डा, झारखंड',
+    
+    // Prayer Times
+    prayerTimes: 'नमाज़ का समय',
+    fajr: 'फ़ज्र',
+    dhuhr: 'ज़ुहर',
+    asr: 'असर',
+    maghrib: 'मग़रिब',
+    isha: 'इशा',
+    nextPrayer: 'अगली नमाज़',
+    
+    // Donation
+    supportOurMasjid: 'हमारी मस्जिद का समर्थन करें',
+    donationDescription: 'आपका योगदान हमारी मस्जिद को बनाए रखने और सामुदायिक कार्यक्रमों का समर्थन करने में मदद करता है',
+    comingSoon: 'जल्द आ रहा है',
+    donationComingSoon: 'दान सुविधा जल्द उपलब्ध होगी',
+    
+    // Ramzan Section
+    thirtyDaysChallenge: '30 दिन रमज़ान चैलेंज',
+    ramzanDescription: 'रमज़ान के पवित्र महीने में अपने दैनिक आध्यात्मिक लक्ष्यों को ट्रैक करें। 5 बार नमाज़, कुरान पाठ, और तरावीह के चैलेंज पूरे करें।',
+    fiveTimesPrayer: '5 बार नमाज़',
+    quranRecitation: 'कुरान पाठ',
+    taraweeh: 'तरावीह',
+    viewChallengeTracker: 'चैलेंज ट्रैकर देखें',
+    daysOfGrowth: 'विकास के दिन',
+    
+    // Ramzan Challenge Page
+    trackSpiritualJourney: 'रमज़ान के पवित्र महीने में अपनी दैनिक आध्यात्मिक यात्रा को ट्रैक करें',
+    day: 'दिन',
+    complete: 'पूर्ण!',
+    progress: 'प्रगति',
+    alhamdulillah: 'अलहम्दुलिल्लाह! दिन का चैलेंज पूरा हो गया',
+    
+    // Admin
+    adminLogin: 'एडमिन लॉगिन',
+    enterCredentials: 'एडमिन डैशबोर्ड तक पहुंचने के लिए अपनी साख दर्ज करें',
+    username: 'उपयोगकर्ता नाम',
+    password: 'पासवर्ड',
+    login: 'लॉगिन',
+    defaultCredentials: 'डिफ़ॉल्ट साख: admin / admin123',
+    adminDashboard: 'एडमिन डैशबोर्ड',
+    logout: 'लॉगआउट',
+    managePrayerTimes: 'नमाज़ समय प्रबंधित करें',
+    updatePrayerTimes: 'नमाज़ समय अपडेट करें',
+    addNewSliderItem: 'नया स्लाइडर आइटम जोड़ें',
+    imageUrl: 'छवि URL',
+    title: 'शीर्षक',
+    message: 'संदेश',
+    order: 'क्रम',
+    optional: '(वैकल्पिक)',
+    addSliderItem: 'स्लाइडर आइटम जोड़ें',
+    currentSliderItems: 'वर्तमान स्लाइडर आइटम',
+    heroSlider: 'हीरो स्लाइडर',
+    noSliderItems: 'अभी कोई स्लाइडर आइटम नहीं',
+    noTitle: 'कोई शीर्षक नहीं',
+    noMessage: 'कोई संदेश नहीं',
+    
+    // Footer
+    allRightsReserved: '© 2024 सर्वाधिकार सुरक्षित सलाह अकाउंटेबिलिटी स्क्वाड',
+    
+    // Language Modal
+    selectLanguage: 'अपनी भाषा चुनें',
+    chooseLanguage: 'कृपया अपनी पसंदीदा भाषा चुनें',
+    english: 'English',
+    urdu: 'اردو',
+    hindi: 'हिंदी'
+  }
+};
+
+export const t = (key, language) => {
+  return translations[language]?.[key] || translations['en'][key] || key;
+};
