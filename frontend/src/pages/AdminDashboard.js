@@ -33,6 +33,8 @@ const AdminDashboard = () => {
   });
   const [registrations, setRegistrations] = useState([]);
   const [listPublic, setListPublic] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
@@ -84,20 +86,65 @@ const AdminDashboard = () => {
   };
 
   const addSliderItem = async () => {
-    if (!newSlider.image_url) {
-      toast.error('Please provide an image URL');
+    if (!newSlider.image_url && !imagePreview) {
+      toast.error('Please provide an image URL or upload an image');
       return;
     }
 
     try {
-      await axios.post(`${API}/slider`, newSlider, getAuthHeaders());
+      const sliderData = {
+        ...newSlider,
+        image_url: imagePreview || newSlider.image_url
+      };
+      
+      await axios.post(`${API}/slider`, sliderData, getAuthHeaders());
       toast.success('Slider item added successfully!');
       setNewSlider({ image_url: "", title: "", message: "", order: 0 });
+      setImagePreview("");
       fetchSliderItems();
     } catch (error) {
       console.error('Error adding slider item:', error);
       toast.error('Failed to add slider item');
     }
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Check file size (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file');
+      return;
+    }
+
+    setUploadingImage(true);
+    const reader = new FileReader();
+    
+    reader.onloadend = () => {
+      setImagePreview(reader.result);
+      setNewSlider({...newSlider, image_url: ""});
+      setUploadingImage(false);
+      toast.success('Image uploaded successfully!');
+    };
+    
+    reader.onerror = () => {
+      setUploadingImage(false);
+      toast.error('Failed to upload image');
+    };
+    
+    reader.readAsDataURL(file);
+  };
+
+  const clearImageUpload = () => {
+    setImagePreview("");
+    setNewSlider({...newSlider, image_url: ""});
   };
 
   const deleteSliderItem = async (itemId) => {
@@ -295,11 +342,60 @@ const AdminDashboard = () => {
                       data-testid="slider-image-url-input"
                       type="text"
                       value={newSlider.image_url}
-                      onChange={(e) => setNewSlider({...newSlider, image_url: e.target.value})}
+                      onChange={(e) => {
+                        setNewSlider({...newSlider, image_url: e.target.value});
+                        setImagePreview("");
+                      }}
                       placeholder="https://example.com/image.jpg"
                       className="bg-slate-50"
+                      disabled={!!imagePreview}
                     />
                   </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 border-t border-slate-300"></div>
+                    <span className="text-sm text-slate-500">OR</span>
+                    <div className="flex-1 border-t border-slate-300"></div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Upload Image</label>
+                    <div className="flex gap-2">
+                      <Input
+                        data-testid="slider-image-upload-input"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="bg-slate-50"
+                        disabled={!!newSlider.image_url || uploadingImage}
+                      />
+                      {imagePreview && (
+                        <Button
+                          type="button"
+                          onClick={clearImageUpload}
+                          variant="outline"
+                          size="sm"
+                        >
+                          Clear
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500">Max size: 2MB. Supported formats: JPG, PNG, GIF, WebP</p>
+                  </div>
+                  
+                  {imagePreview && (
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Image Preview</label>
+                      <div className="relative w-full h-48 bg-slate-100 rounded-lg overflow-hidden">
+                        <img
+                          src={imagePreview}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Title (Optional)</label>
                     <Input
