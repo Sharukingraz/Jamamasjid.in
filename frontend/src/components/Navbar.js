@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, Home, Globe, BookOpen, Video, UserPlus, IndianRupee, Users } from "lucide-react";
+import { Menu, X, Home, Globe, BookOpen, Video, UserPlus, IndianRupee, Users, Info, UserCog, Image as ImageIcon, User, MessageSquare, MessageCircle } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
@@ -83,6 +83,19 @@ const Navbar = () => {
             >
               {t('home', language)}
             </Link>
+            
+            <button
+              data-testid="about-masjid-button"
+              onClick={() => {
+                // Navigate to about section or page
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <Info className="w-4 h-4" />
+              {t('aboutMasjid', language)}
+            </button>
+            
             <Link
               to="/ramzan-challenge"
               className="block py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors"
@@ -90,6 +103,18 @@ const Navbar = () => {
             >
               {t('ramzanChallenge', language)}
             </Link>
+            
+            <button
+              data-testid="committee-youth-button"
+              onClick={() => {
+                // Navigate to committee page
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <UserCog className="w-4 h-4" />
+              {t('committeeYouthGroup', language)}
+            </button>
             
             <button
               data-testid="quran-class-button"
@@ -101,6 +126,18 @@ const Navbar = () => {
             >
               <BookOpen className="w-4 h-4" />
               {t('quranClass', language)}
+            </button>
+            
+            <button
+              data-testid="masjid-gallery-button"
+              onClick={() => {
+                // Navigate to gallery page
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <ImageIcon className="w-4 h-4" />
+              {t('masjidGallery', language)}
             </button>
             
             <button
@@ -158,6 +195,19 @@ const Navbar = () => {
             >
               {t('admin', language)}
             </Link>
+            
+            <button
+              data-testid="imam-button"
+              onClick={() => {
+                // Navigate to imam page
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <User className="w-4 h-4" />
+              {t('imam', language)}
+            </button>
+            
             <button
               onClick={() => {
                 openLanguageModal();
@@ -167,6 +217,30 @@ const Navbar = () => {
             >
               <Globe className="w-4 h-4 inline mr-2" />
               {t('language', language)}
+            </button>
+            
+            <button
+              data-testid="suggestions-button"
+              onClick={() => {
+                // Navigate to suggestions form
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <MessageSquare className="w-4 h-4" />
+              {t('suggestions', language)}
+            </button>
+            
+            <button
+              data-testid="salah-group-button"
+              onClick={() => {
+                window.open('https://chat.whatsapp.com/F08eefsw6AiLrsnUPSwpam?mode=gi_t', '_blank');
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <MessageCircle className="w-4 h-4" />
+              {t('salahGroup', language)}
             </button>
           </div>
         )}

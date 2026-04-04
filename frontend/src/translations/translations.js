@@ -73,6 +73,7 @@ export const translations = {
     allRightsReserved: '© 2024 All rights reserved by Salah Accountability Squad',
     joinWhatsAppGroup: 'Join WhatsApp Group',
     viewOnMap: 'View Location on Map',
+    followUs: 'Follow Us On',
     
     // Language Modal
     selectLanguage: 'Select Your Language',
@@ -82,6 +83,12 @@ export const translations = {
     hindi: 'हिंदी',
     
     // New Menu Items
+    aboutMasjid: 'About Masjid',
+    committeeYouthGroup: 'Committee/Youth Group',
+    masjidGallery: 'Masjid Gallery',
+    imam: 'Imam',
+    suggestions: 'Suggestions',
+    salahGroup: 'Salah Group',
     quranClass: 'Quran Class',
     halaqah: 'Halaqah',
     meetingRoom: 'Meeting Room',
@@ -207,6 +214,7 @@ export const translations = {
     allRightsReserved: '© 2024 تمام حقوق محفوظ ہیں صلاح اکاؤنٹیبلٹی اسکواڈ',
     joinWhatsAppGroup: 'واٹس ایپ گروپ میں شامل ہوں',
     viewOnMap: 'نقشے پر مقام دیکھیں',
+    followUs: 'ہمیں فالو کریں',
     
     // Language Modal
     selectLanguage: 'اپنی زبان منتخب کریں',
@@ -216,6 +224,12 @@ export const translations = {
     hindi: 'हिंदी',
     
     // New Menu Items
+    aboutMasjid: 'مسجد کے بارے میں',
+    committeeYouthGroup: 'کمیٹی/نوجوان گروپ',
+    masjidGallery: 'مسجد گیلری',
+    imam: 'امام',
+    suggestions: 'تجاویز',
+    salahGroup: 'صلاح گروپ',
     quranClass: 'قرآن کلاس',
     halaqah: 'حلقہ',
     meetingRoom: 'میٹنگ روم',
@@ -341,6 +355,7 @@ export const translations = {
     allRightsReserved: '© 2024 सर्वाधिकार सुरक्षित सलाह अकाउंटेबिलिटी स्क्वाड',
     joinWhatsAppGroup: 'व्हाट्सएप ग्रुप में शामिल हों',
     viewOnMap: 'मानचित्र पर स्थान देखें',
+    followUs: 'हमें फॉलो करें',
     
     // Language Modal
     selectLanguage: 'अपनी भाषा चुनें',
@@ -350,6 +365,12 @@ export const translations = {
     hindi: 'हिंदी',
     
     // New Menu Items
+    aboutMasjid: 'मस्जिद के बारे में',
+    committeeYouthGroup: 'समिति/युवा समूह',
+    masjidGallery: 'मस्जिद गैलरी',
+    imam: 'इमाम',
+    suggestions: 'सुझाव',
+    salahGroup: 'सलाह समूह',
     quranClass: 'कुरान क्लास',
     halaqah: 'हलकाह',
     meetingRoom: 'मीटिंग रूम',
