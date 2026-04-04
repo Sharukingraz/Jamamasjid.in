@@ -5,6 +5,7 @@ import HeroSlider from "../components/HeroSlider";
 import PrayerTimes from "../components/PrayerTimes";
 import DonationSection from "../components/DonationSection";
 import SalahSection from "../components/SalahSection";
+import UrgentMessageBanner from "../components/UrgentMessageBanner";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 
@@ -14,6 +15,7 @@ const API = `${BACKEND_URL}/api`;
 const HomePage = () => {
   return (
     <div className="min-h-screen bg-[#F8FAFC] islamic-pattern">
+      <UrgentMessageBanner />
       <Navbar />
       <HeroSlider />
       <div className="container mx-auto px-4 -mt-24 relative z-10">

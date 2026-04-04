@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2 } from "lucide-react";
+import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -65,6 +65,12 @@ const AdminDashboard = () => {
   });
   const [imamPhotoPreview, setImamPhotoPreview] = useState("");
 
+  // Urgent Message state
+  const [urgentMessage, setUrgentMessage] = useState({
+    message: "",
+    active: true
+  });
+
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
@@ -78,6 +84,7 @@ const AdminDashboard = () => {
     fetchGalleryImages();
     fetchCommitteeMembers();
     fetchImamInfo();
+    fetchUrgentMessage();
   }, []);
 
   const getAuthHeaders = () => {
@@ -394,6 +401,29 @@ const AdminDashboard = () => {
     }
   };
 
+  // Urgent Message functions
+  const fetchUrgentMessage = async () => {
+    try {
+      const response = await axios.get(`${API}/urgent-message/admin`, getAuthHeaders());
+      if (response.data) {
+        setUrgentMessage(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching urgent message:', error);
+    }
+  };
+
+  const updateUrgentMessage = async () => {
+    try {
+      await axios.post(`${API}/urgent-message`, urgentMessage, getAuthHeaders());
+      toast.success(t('urgentMessageUpdated', language));
+      fetchUrgentMessage();
+    } catch (error) {
+      console.error('Error updating urgent message:', error);
+      toast.error('Failed to update urgent message');
+    }
+  };
+
   const fetchRegistrationSettings = async () => {
     try {
       const response = await axios.get(`${API}/registration-settings`, getAuthHeaders());
@@ -464,14 +494,76 @@ const AdminDashboard = () => {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="prayer-times" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6 max-w-5xl">
-            <TabsTrigger value="prayer-times">{t('prayerTimes', language)}</TabsTrigger>
-            <TabsTrigger value="slider">{t('heroSlider', language)}</TabsTrigger>
-            <TabsTrigger value="gallery">{t('masjidGallery', language)}</TabsTrigger>
-            <TabsTrigger value="committee">{t('committeeYouthGroup', language)}</TabsTrigger>
-            <TabsTrigger value="imam">{t('imam', language)}</TabsTrigger>
-            <TabsTrigger value="registrations">{t('registrations', language)}</TabsTrigger>
+          <TabsList className="flex flex-wrap gap-2 h-auto p-2 max-w-6xl">
+            <TabsTrigger value="urgent-message" className="flex-shrink-0">{t('urgentMessage', language)}</TabsTrigger>
+            <TabsTrigger value="prayer-times" className="flex-shrink-0">{t('prayerTimes', language)}</TabsTrigger>
+            <TabsTrigger value="slider" className="flex-shrink-0">{t('heroSlider', language)}</TabsTrigger>
+            <TabsTrigger value="gallery" className="flex-shrink-0">{t('masjidGallery', language)}</TabsTrigger>
+            <TabsTrigger value="committee" className="flex-shrink-0">{t('committeeYouthGroup', language)}</TabsTrigger>
+            <TabsTrigger value="imam" className="flex-shrink-0">{t('imam', language)}</TabsTrigger>
+            <TabsTrigger value="registrations" className="flex-shrink-0">{t('registrations', language)}</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="urgent-message">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <AlertCircle className="w-5 h-5 text-red-600" />
+                  {t('urgentMessage', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-slate-600">{t('urgentMessageDescription', language)}</p>
+                
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">{t('messageText', language)}</label>
+                  <Input
+                    data-testid="urgent-message-input"
+                    type="text"
+                    value={urgentMessage.message}
+                    onChange={(e) => setUrgentMessage({...urgentMessage, message: e.target.value})}
+                    placeholder={t('enterUrgentMessage', language)}
+                    className="bg-slate-50"
+                  />
+                </div>
+                
+                <div className="flex items-center gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={urgentMessage.active}
+                      onChange={(e) => setUrgentMessage({...urgentMessage, active: e.target.checked})}
+                      className="w-4 h-4 text-red-600"
+                    />
+                    <span className="text-sm font-medium">{t('showUrgentMessage', language)}</span>
+                  </label>
+                </div>
+                
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    data-testid="update-urgent-message-button"
+                    onClick={updateUrgentMessage}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    {t('updateUrgentMessage', language)}
+                  </Button>
+                  <Button
+                    onClick={() => setUrgentMessage({message: "", active: false})}
+                    variant="outline"
+                  >
+                    {t('clearMessage', language)}
+                  </Button>
+                </div>
+                
+                {urgentMessage.message && urgentMessage.active && (
+                  <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <p className="text-sm text-red-800 font-medium">{t('preview', language)}:</p>
+                    <p className="text-red-700 mt-1">{urgentMessage.message}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           <TabsContent value="prayer-times">
             <Card>

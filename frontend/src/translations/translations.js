@@ -201,7 +201,18 @@ export const translations = {
     aboutMasjidSubtitle: 'Learn about our beloved masjid and its rich history',
     historyOfMasjid: 'History of Masjid',
     comingSoon: 'Coming Soon',
-    historyComingSoon: 'The detailed history of Khorad Masjid will be added soon. Stay tuned for updates about our masjid heritage and community.'
+    historyComingSoon: 'The detailed history of Khorad Masjid will be added soon. Stay tuned for updates about our masjid heritage and community.',
+    
+    // Urgent Message
+    urgentMessage: 'Urgent Message',
+    urgentMessageDescription: 'This message will scroll at the top of the homepage. Use it for important announcements.',
+    messageText: 'Message Text',
+    enterUrgentMessage: 'Enter urgent message here...',
+    showUrgentMessage: 'Show message on homepage',
+    updateUrgentMessage: 'Update Message',
+    clearMessage: 'Clear Message',
+    preview: 'Preview',
+    urgentMessageUpdated: 'Urgent message updated successfully!'
   },
   ur: {
     // Navbar
@@ -405,7 +416,18 @@ export const translations = {
     aboutMasjidSubtitle: 'ہماری پیاری مسجد اور اس کی تاریخ کے بارے میں جانیں',
     historyOfMasjid: 'مسجد کی تاریخ',
     comingSoon: 'جلد آرہا ہے',
-    historyComingSoon: 'خورڈ مسجد کی تفصیلی تاریخ جلد شامل کی جائے گی۔ ہماری مسجد کی وراثت اور کمیونٹی کے بارے میں اپ ڈیٹس کے لیے منتظر رہیں۔'
+    historyComingSoon: 'خورڈ مسجد کی تفصیلی تاریخ جلد شامل کی جائے گی۔ ہماری مسجد کی وراثت اور کمیونٹی کے بارے میں اپ ڈیٹس کے لیے منتظر رہیں۔',
+    
+    // Urgent Message
+    urgentMessage: 'فوری پیغام',
+    urgentMessageDescription: 'یہ پیغام ہوم پیج کے اوپر سکرول ہوگا۔ اہم اعلانات کے لیے استعمال کریں۔',
+    messageText: 'پیغام کا متن',
+    enterUrgentMessage: 'یہاں فوری پیغام درج کریں...',
+    showUrgentMessage: 'ہوم پیج پر پیغام دکھائیں',
+    updateUrgentMessage: 'پیغام اپ ڈیٹ کریں',
+    clearMessage: 'پیغام صاف کریں',
+    preview: 'پیش نظارہ',
+    urgentMessageUpdated: 'فوری پیغام کامیابی سے اپ ڈیٹ ہو گیا!'
   },
   hi: {
     // Navbar
@@ -609,7 +631,18 @@ export const translations = {
     aboutMasjidSubtitle: 'हमारी प्यारी मस्जिद और इसके इतिहास के बारे में जानें',
     historyOfMasjid: 'मस्जिद का इतिहास',
     comingSoon: 'जल्द आ रहा है',
-    historyComingSoon: 'खोरड मस्जिद का विस्तृत इतिहास जल्द ही जोड़ा जाएगा। हमारी मस्जिद विरासत और समुदाय के बारे में अपडेट के लिए बने रहें।'
+    historyComingSoon: 'खोरड मस्जिद का विस्तृत इतिहास जल्द ही जोड़ा जाएगा। हमारी मस्जिद विरासत और समुदाय के बारे में अपडेट के लिए बने रहें।',
+    
+    // Urgent Message
+    urgentMessage: 'अत्यावश्यक संदेश',
+    urgentMessageDescription: 'यह संदेश होमपेज के शीर्ष पर स्क्रॉल होगा। महत्वपूर्ण घोषणाओं के लिए उपयोग करें।',
+    messageText: 'संदेश टेक्स्ट',
+    enterUrgentMessage: 'यहां अत्यावश्यक संदेश दर्ज करें...',
+    showUrgentMessage: 'होमपेज पर संदेश दिखाएं',
+    updateUrgentMessage: 'संदेश अपडेट करें',
+    clearMessage: 'संदेश साफ करें',
+    preview: 'पूर्वावलोकन',
+    urgentMessageUpdated: 'अत्यावश्यक संदेश सफलतापूर्वक अपडेट किया गया!'
   }
 };
 

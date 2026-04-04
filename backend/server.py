@@ -143,6 +143,18 @@ class ImamUpdate(BaseModel):
     photo_url: str
     contact_number: str
 
+# Urgent Message Model
+class UrgentMessage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    message: str
+    active: bool = True
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UrgentMessageUpdate(BaseModel):
+    message: str
+    active: bool = True
+
 class RamzanChallenge(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -549,6 +561,28 @@ async def update_imam(imam_data: ImamUpdate, username: str = Depends(verify_toke
     doc['updated_at'] = doc['updated_at'].isoformat()
     await db.imam.insert_one(doc)
     return imam
+
+# Urgent Message endpoints
+@api_router.get("/urgent-message")
+async def get_urgent_message():
+    message = await db.urgent_message.find_one({"active": True}, {"_id": 0})
+    return message
+
+@api_router.get("/urgent-message/admin")
+async def get_urgent_message_admin(username: str = Depends(verify_token)):
+    message = await db.urgent_message.find_one({}, {"_id": 0})
+    return message
+
+@api_router.post("/urgent-message")
+async def update_urgent_message(message_data: UrgentMessageUpdate, username: str = Depends(verify_token)):
+    # Delete existing and replace with new
+    await db.urgent_message.delete_many({})
+    
+    urgent_msg = UrgentMessage(**message_data.model_dump())
+    doc = urgent_msg.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.urgent_message.insert_one(doc)
+    return urgent_msg
 
 # Include the router in the main app
 app.include_router(api_router)
