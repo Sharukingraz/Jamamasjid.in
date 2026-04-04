@@ -94,7 +94,7 @@ const Navbar = () => {
             <button
               data-testid="quran-class-button"
               onClick={() => {
-                window.open('https://your-quran-class-link.com', '_blank');
+                window.open('https://quran.com', '_blank');
                 setIsOpen(false);
               }}
               className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
