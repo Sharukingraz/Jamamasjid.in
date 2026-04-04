@@ -27,10 +27,11 @@ const HeroSlider = () => {
   const fetchSlides = async () => {
     try {
       const response = await axios.get(`${API}/slider`);
-      if (response.data.length > 0) {
+      if (response.data && response.data.length > 0) {
+        // Use slides from admin panel
         setSlides(response.data);
       } else {
-        // Default slides from design guidelines
+        // Default slides from design guidelines - only if no slides in database
         setSlides([
           {
             id: '1',
@@ -54,6 +55,15 @@ const HeroSlider = () => {
       }
     } catch (error) {
       console.error('Error fetching slides:', error);
+      // Show default slides on error
+      setSlides([
+        {
+          id: '1',
+          image_url: 'https://images.unsplash.com/photo-1761639935368-d9296b82ace4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBtb3NxdWUlMjBhcmNoaXRlY3R1cmUlMjBpbnRlcmlvciUyMGxpZ2h0aW5nfGVufDB8fHx8MTc3MjY3ODUxNXww&ixlib=rb-4.1.0&q=85',
+          title: 'Welcome to Khorad Masjid',
+          message: 'May peace and blessings be upon you'
+        }
+      ]);
     }
   };
 
