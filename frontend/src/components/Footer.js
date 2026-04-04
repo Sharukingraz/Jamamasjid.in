@@ -9,10 +9,10 @@ const Footer = () => {
   
   // Social media links - Update these with actual links
   const socialLinks = {
-    instagram: "https://instagram.com/yourusername",
-    facebook: "https://facebook.com/yourpage",
-    twitter: "https://twitter.com/yourusername",
-    youtube: "https://youtube.com/@yourchannel"
+    instagram: "https://www.instagram.com/thelunarperspectivee?igsh=bng0dzExdW9zeXdh",
+    facebook: "https://facebook.com",
+    twitter: "https://twitter.com",
+    youtube: "https://youtube.com/@ramshasultankhan?si=VkNnIPx8ygxeG9Yi"
   };
   
   return (
