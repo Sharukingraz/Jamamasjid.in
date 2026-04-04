@@ -104,17 +104,15 @@ const Navbar = () => {
               {t('ramzanChallenge', language)}
             </Link>
             
-            <button
+            <Link
+              to="/committee"
               data-testid="committee-youth-button"
-              onClick={() => {
-                // Navigate to committee page
-                setIsOpen(false);
-              }}
+              onClick={() => setIsOpen(false)}
               className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
             >
               <UserCog className="w-4 h-4" />
               {t('committeeYouthGroup', language)}
-            </button>
+            </Link>
             
             <button
               data-testid="quran-class-button"
@@ -194,17 +192,15 @@ const Navbar = () => {
               {t('admin', language)}
             </Link>
             
-            <button
+            <Link
+              to="/imam"
               data-testid="imam-button"
-              onClick={() => {
-                // Navigate to imam page
-                setIsOpen(false);
-              }}
+              onClick={() => setIsOpen(false)}
               className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
             >
               <User className="w-4 h-4" />
               {t('imam', language)}
-            </button>
+            </Link>
             
             <button
               onClick={() => {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images } from "lucide-react";
+import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -46,6 +46,25 @@ const AdminDashboard = () => {
   const [galleryImagePreview, setGalleryImagePreview] = useState("");
   const [uploadingGalleryImage, setUploadingGalleryImage] = useState(false);
 
+  // Committee state
+  const [committeeMembers, setCommitteeMembers] = useState([]);
+  const [newMember, setNewMember] = useState({
+    name: "",
+    phone: "",
+    experience: "",
+    rank: 1,
+    published: true
+  });
+  const [editingMember, setEditingMember] = useState(null);
+
+  // Imam state
+  const [imamInfo, setImamInfo] = useState({
+    name: "",
+    photo_url: "",
+    contact_number: ""
+  });
+  const [imamPhotoPreview, setImamPhotoPreview] = useState("");
+
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
@@ -57,6 +76,8 @@ const AdminDashboard = () => {
     fetchRegistrations();
     fetchRegistrationSettings();
     fetchGalleryImages();
+    fetchCommitteeMembers();
+    fetchImamInfo();
   }, []);
 
   const getAuthHeaders = () => {
@@ -258,6 +279,121 @@ const AdminDashboard = () => {
     }
   };
 
+  // Committee functions
+  const fetchCommitteeMembers = async () => {
+    try {
+      const response = await axios.get(`${API}/committee/all`, getAuthHeaders());
+      setCommitteeMembers(response.data);
+    } catch (error) {
+      console.error('Error fetching committee members:', error);
+    }
+  };
+
+  const addCommitteeMember = async () => {
+    if (!newMember.name || !newMember.phone || !newMember.experience) {
+      toast.error('Please fill all required fields');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/committee`, newMember, getAuthHeaders());
+      toast.success(t('memberAdded', language));
+      setNewMember({ name: "", phone: "", experience: "", rank: 1, published: true });
+      fetchCommitteeMembers();
+    } catch (error) {
+      console.error('Error adding committee member:', error);
+      toast.error(error.response?.data?.detail || 'Failed to add committee member');
+    }
+  };
+
+  const updateCommitteeMember = async () => {
+    if (!editingMember) return;
+
+    try {
+      await axios.put(`${API}/committee/${editingMember.id}`, editingMember, getAuthHeaders());
+      toast.success(t('memberUpdated', language));
+      setEditingMember(null);
+      fetchCommitteeMembers();
+    } catch (error) {
+      console.error('Error updating committee member:', error);
+      toast.error(error.response?.data?.detail || 'Failed to update committee member');
+    }
+  };
+
+  const deleteCommitteeMember = async (memberId) => {
+    try {
+      await axios.delete(`${API}/committee/${memberId}`, getAuthHeaders());
+      toast.success(t('memberDeleted', language));
+      fetchCommitteeMembers();
+    } catch (error) {
+      console.error('Error deleting committee member:', error);
+      toast.error('Failed to delete committee member');
+    }
+  };
+
+  const toggleMemberPublish = async (member) => {
+    try {
+      await axios.put(`${API}/committee/${member.id}`, { published: !member.published }, getAuthHeaders());
+      toast.success(member.published ? 'Member unpublished' : 'Member published');
+      fetchCommitteeMembers();
+    } catch (error) {
+      console.error('Error toggling publish status:', error);
+      toast.error('Failed to update status');
+    }
+  };
+
+  // Imam functions
+  const fetchImamInfo = async () => {
+    try {
+      const response = await axios.get(`${API}/imam`);
+      if (response.data) {
+        setImamInfo(response.data);
+        setImamPhotoPreview(response.data.photo_url || "");
+      }
+    } catch (error) {
+      console.error('Error fetching imam info:', error);
+    }
+  };
+
+  const handleImamPhotoUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImamPhotoPreview(reader.result);
+      setImamInfo({...imamInfo, photo_url: reader.result});
+      toast.success('Photo uploaded successfully!');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const updateImamInfo = async () => {
+    if (!imamInfo.name || !imamInfo.photo_url || !imamInfo.contact_number) {
+      toast.error('Please fill all fields');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/imam`, imamInfo, getAuthHeaders());
+      toast.success(t('imamUpdated', language));
+      fetchImamInfo();
+    } catch (error) {
+      console.error('Error updating imam info:', error);
+      toast.error('Failed to update imam information');
+    }
+  };
+
   const fetchRegistrationSettings = async () => {
     try {
       const response = await axios.get(`${API}/registration-settings`, getAuthHeaders());
@@ -328,10 +464,12 @@ const AdminDashboard = () => {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="prayer-times" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 max-w-3xl">
+          <TabsList className="grid w-full grid-cols-6 max-w-5xl">
             <TabsTrigger value="prayer-times">{t('prayerTimes', language)}</TabsTrigger>
             <TabsTrigger value="slider">{t('heroSlider', language)}</TabsTrigger>
             <TabsTrigger value="gallery">{t('masjidGallery', language)}</TabsTrigger>
+            <TabsTrigger value="committee">{t('committeeYouthGroup', language)}</TabsTrigger>
+            <TabsTrigger value="imam">{t('imam', language)}</TabsTrigger>
             <TabsTrigger value="registrations">{t('registrations', language)}</TabsTrigger>
           </TabsList>
 
@@ -722,6 +860,297 @@ const AdminDashboard = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="committee">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Plus className="w-5 h-5" />
+                    {editingMember ? 'Edit Committee Member' : t('addCommitteeMember', language)}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('memberName', language)} *</label>
+                      <Input
+                        data-testid="member-name-input"
+                        type="text"
+                        value={editingMember ? editingMember.name : newMember.name}
+                        onChange={(e) => editingMember 
+                          ? setEditingMember({...editingMember, name: e.target.value})
+                          : setNewMember({...newMember, name: e.target.value})}
+                        placeholder={t('enterMemberName', language)}
+                        className="bg-slate-50"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('phoneNumber', language)} *</label>
+                      <Input
+                        data-testid="member-phone-input"
+                        type="text"
+                        value={editingMember ? editingMember.phone : newMember.phone}
+                        onChange={(e) => editingMember 
+                          ? setEditingMember({...editingMember, phone: e.target.value})
+                          : setNewMember({...newMember, phone: e.target.value})}
+                        placeholder={t('enterPhoneNumber', language)}
+                        className="bg-slate-50"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('workingExperience', language)} *</label>
+                      <Input
+                        data-testid="member-experience-input"
+                        type="text"
+                        value={editingMember ? editingMember.experience : newMember.experience}
+                        onChange={(e) => editingMember 
+                          ? setEditingMember({...editingMember, experience: e.target.value})
+                          : setNewMember({...newMember, experience: e.target.value})}
+                        placeholder={t('enterExperience', language)}
+                        className="bg-slate-50"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('rank', language)} (1-21) *</label>
+                      <Input
+                        data-testid="member-rank-input"
+                        type="number"
+                        min="1"
+                        max="21"
+                        value={editingMember ? editingMember.rank : newMember.rank}
+                        onChange={(e) => editingMember 
+                          ? setEditingMember({...editingMember, rank: parseInt(e.target.value) || 1})
+                          : setNewMember({...newMember, rank: parseInt(e.target.value) || 1})}
+                        placeholder={t('enterRank', language)}
+                        className="bg-slate-50"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-4">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={editingMember ? editingMember.published : newMember.published}
+                        onChange={(e) => editingMember 
+                          ? setEditingMember({...editingMember, published: e.target.checked})
+                          : setNewMember({...newMember, published: e.target.checked})}
+                        className="w-4 h-4 text-emerald-700"
+                      />
+                      <span className="text-sm font-medium">{t('publishMember', language)}</span>
+                    </label>
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    {editingMember ? (
+                      <>
+                        <Button
+                          data-testid="update-member-button"
+                          onClick={updateCommitteeMember}
+                          className="flex-1 bg-emerald-700 hover:bg-emerald-800"
+                        >
+                          Update Member
+                        </Button>
+                        <Button
+                          onClick={() => setEditingMember(null)}
+                          variant="outline"
+                          className="flex-1"
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    ) : (
+                      <Button
+                        data-testid="add-member-button"
+                        onClick={addCommitteeMember}
+                        className="w-full bg-emerald-700 hover:bg-emerald-800"
+                      >
+                        {t('addCommitteeMember', language)}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="w-5 h-5" />
+                    {t('currentCommitteeMembers', language)} ({committeeMembers.length}/21)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                    {committeeMembers.length === 0 ? (
+                      <p className="text-slate-500 text-center py-8">{t('noCommitteeMembers', language)}</p>
+                    ) : (
+                      committeeMembers.map((member) => (
+                        <div
+                          key={member.id}
+                          data-testid={`committee-member-${member.id}`}
+                          className={`p-4 rounded-lg border ${member.published ? 'bg-slate-50 border-slate-200' : 'bg-yellow-50 border-yellow-200'}`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2 py-1 rounded">
+                                  #{member.rank}
+                                </span>
+                                <span className={`text-xs font-semibold px-2 py-1 rounded ${member.published ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                  {member.published ? t('published', language) : t('unpublished', language)}
+                                </span>
+                              </div>
+                              <p className="font-semibold text-lg">{member.name}</p>
+                              <p className="text-sm text-slate-600 flex items-center gap-1">
+                                <Phone className="w-3 h-3" /> {member.phone}
+                              </p>
+                              <p className="text-sm text-slate-600 flex items-center gap-1">
+                                <Briefcase className="w-3 h-3" /> {member.experience}
+                              </p>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button
+                                onClick={() => toggleMemberPublish(member)}
+                                variant="outline"
+                                size="sm"
+                              >
+                                {member.published ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </Button>
+                              <Button
+                                onClick={() => setEditingMember(member)}
+                                variant="outline"
+                                size="sm"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                data-testid={`delete-member-${member.id}`}
+                                onClick={() => deleteCommitteeMember(member.id)}
+                                variant="destructive"
+                                size="sm"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="imam">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Star className="w-5 h-5" />
+                  {t('updateImamInfo', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('imamName', language)} *</label>
+                      <Input
+                        data-testid="imam-name-input"
+                        type="text"
+                        value={imamInfo.name}
+                        onChange={(e) => setImamInfo({...imamInfo, name: e.target.value})}
+                        placeholder={t('enterImamName', language)}
+                        className="bg-slate-50"
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('imamContact', language)} *</label>
+                      <Input
+                        data-testid="imam-contact-input"
+                        type="text"
+                        value={imamInfo.contact_number}
+                        onChange={(e) => setImamInfo({...imamInfo, contact_number: e.target.value})}
+                        placeholder={t('enterImamContact', language)}
+                        className="bg-slate-50"
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('imamPhoto', language)} *</label>
+                      <Input
+                        data-testid="imam-photo-url-input"
+                        type="text"
+                        value={imamInfo.photo_url}
+                        onChange={(e) => {
+                          setImamInfo({...imamInfo, photo_url: e.target.value});
+                          setImamPhotoPreview(e.target.value);
+                        }}
+                        placeholder={t('enterImamPhoto', language)}
+                        className="bg-slate-50"
+                      />
+                    </div>
+                    
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 border-t border-slate-300"></div>
+                      <span className="text-sm text-slate-500">OR</span>
+                      <div className="flex-1 border-t border-slate-300"></div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('uploadImage', language)}</label>
+                      <Input
+                        data-testid="imam-photo-upload-input"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImamPhotoUpload}
+                        className="bg-slate-50"
+                      />
+                      <p className="text-xs text-slate-500">{t('maxImageSize', language)}</p>
+                    </div>
+                    
+                    <Button
+                      data-testid="update-imam-button"
+                      onClick={updateImamInfo}
+                      className="w-full bg-emerald-700 hover:bg-emerald-800"
+                    >
+                      {t('updateImamInfo', language)}
+                    </Button>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('imagePreview', language)}</label>
+                    <div className="aspect-square w-full max-w-sm bg-slate-100 rounded-xl overflow-hidden border border-slate-200">
+                      {imamPhotoPreview ? (
+                        <img
+                          src={imamPhotoPreview}
+                          alt="Imam Preview"
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-slate-400">
+                          <User className="w-24 h-24" />
+                        </div>
+                      )}
+                    </div>
+                    {imamInfo.name && (
+                      <div className="text-center mt-4">
+                        <p className="text-xl font-bold text-emerald-900">{imamInfo.name}</p>
+                        {imamInfo.contact_number && (
+                          <p className="text-slate-600">{imamInfo.contact_number}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="registrations">

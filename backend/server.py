@@ -104,6 +104,45 @@ class GalleryImageCreate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
 
+# Committee Member Models
+class CommitteeMember(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    experience: str
+    rank: int  # 1 to 21
+    published: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CommitteeMemberCreate(BaseModel):
+    name: str
+    phone: str
+    experience: str
+    rank: int
+    published: bool = True
+
+class CommitteeMemberUpdate(BaseModel):
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    experience: Optional[str] = None
+    rank: Optional[int] = None
+    published: Optional[bool] = None
+
+# Imam Model
+class Imam(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    photo_url: str
+    contact_number: str
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ImamUpdate(BaseModel):
+    name: str
+    photo_url: str
+    contact_number: str
+
 class RamzanChallenge(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -416,6 +455,100 @@ async def delete_gallery_image(image_id: str, username: str = Depends(verify_tok
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Image not found")
     return {"message": "Image deleted successfully"}
+
+# Committee Member endpoints
+@api_router.get("/committee", response_model=List[CommitteeMember])
+async def get_committee_members(include_unpublished: bool = False):
+    query = {} if include_unpublished else {"published": True}
+    members = await db.committee.find(query, {"_id": 0}).sort("rank", 1).to_list(21)
+    
+    for member in members:
+        if isinstance(member.get('created_at'), str):
+            member['created_at'] = datetime.fromisoformat(member['created_at'])
+    
+    return members
+
+@api_router.get("/committee/all", response_model=List[CommitteeMember])
+async def get_all_committee_members(username: str = Depends(verify_token)):
+    members = await db.committee.find({}, {"_id": 0}).sort("rank", 1).to_list(21)
+    
+    for member in members:
+        if isinstance(member.get('created_at'), str):
+            member['created_at'] = datetime.fromisoformat(member['created_at'])
+    
+    return members
+
+@api_router.post("/committee", response_model=CommitteeMember)
+async def add_committee_member(member: CommitteeMemberCreate, username: str = Depends(verify_token)):
+    # Check if rank is valid (1-21)
+    if member.rank < 1 or member.rank > 21:
+        raise HTTPException(status_code=400, detail="Rank must be between 1 and 21")
+    
+    # Check if rank already exists
+    existing = await db.committee.find_one({"rank": member.rank})
+    if existing:
+        raise HTTPException(status_code=400, detail=f"Rank {member.rank} already assigned to another member")
+    
+    committee_member = CommitteeMember(**member.model_dump())
+    doc = committee_member.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.committee.insert_one(doc)
+    return committee_member
+
+@api_router.put("/committee/{member_id}", response_model=CommitteeMember)
+async def update_committee_member(member_id: str, member_update: CommitteeMemberUpdate, username: str = Depends(verify_token)):
+    existing = await db.committee.find_one({"id": member_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Committee member not found")
+    
+    update_data = {k: v for k, v in member_update.model_dump().items() if v is not None}
+    
+    # If updating rank, check if it's valid and available
+    if 'rank' in update_data:
+        if update_data['rank'] < 1 or update_data['rank'] > 21:
+            raise HTTPException(status_code=400, detail="Rank must be between 1 and 21")
+        rank_taken = await db.committee.find_one({"rank": update_data['rank'], "id": {"$ne": member_id}})
+        if rank_taken:
+            raise HTTPException(status_code=400, detail=f"Rank {update_data['rank']} already assigned to another member")
+    
+    if update_data:
+        await db.committee.update_one({"id": member_id}, {"$set": update_data})
+    
+    updated = await db.committee.find_one({"id": member_id}, {"_id": 0})
+    if isinstance(updated.get('created_at'), str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    
+    return updated
+
+@api_router.delete("/committee/{member_id}")
+async def delete_committee_member(member_id: str, username: str = Depends(verify_token)):
+    result = await db.committee.delete_one({"id": member_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Committee member not found")
+    return {"message": "Committee member deleted successfully"}
+
+# Imam endpoints
+@api_router.get("/imam")
+async def get_imam():
+    imam = await db.imam.find_one({}, {"_id": 0})
+    if not imam:
+        return None
+    
+    if isinstance(imam.get('updated_at'), str):
+        imam['updated_at'] = datetime.fromisoformat(imam['updated_at'])
+    
+    return imam
+
+@api_router.post("/imam", response_model=Imam)
+async def update_imam(imam_data: ImamUpdate, username: str = Depends(verify_token)):
+    # Delete existing imam data and replace with new
+    await db.imam.delete_many({})
+    
+    imam = Imam(**imam_data.model_dump())
+    doc = imam.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.imam.insert_one(doc)
+    return imam
 
 # Include the router in the main app
 app.include_router(api_router)

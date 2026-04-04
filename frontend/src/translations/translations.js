@@ -156,7 +156,45 @@ export const translations = {
     galleryTitle: 'Masjid Gallery',
     gallerySubtitle: 'Cherished memories and moments from our beloved masjid',
     loadingGallery: 'Loading gallery...',
-    noImagesYet: 'No images in gallery yet'
+    noImagesYet: 'No images in gallery yet',
+    
+    // Committee
+    committeeTitle: 'Committee / Youth Group',
+    committeeSubtitle: 'Meet the dedicated members serving our masjid community',
+    noCommitteeMembers: 'No committee members added yet',
+    rank: 'Rank',
+    workingExperience: 'Working Experience',
+    addCommitteeMember: 'Add Committee Member',
+    currentCommitteeMembers: 'Current Committee Members',
+    memberAdded: 'Committee member added successfully!',
+    memberUpdated: 'Committee member updated successfully!',
+    memberDeleted: 'Committee member deleted!',
+    memberName: 'Member Name',
+    enterMemberName: 'Enter member name',
+    enterPhoneNumber: 'Enter phone number',
+    enterExperience: 'Enter working experience',
+    enterRank: 'Enter rank (1-21)',
+    publishMember: 'Publish',
+    unpublishMember: 'Unpublish',
+    published: 'Published',
+    unpublished: 'Unpublished',
+    loading: 'Loading...',
+    
+    // Imam
+    imamTitle: 'Our Imam',
+    imamSubtitle: 'The spiritual leader of Khorad Masjid',
+    noImamInfo: 'Imam information not available',
+    imamOfMasjid: 'Imam of Khorad Masjid',
+    contactNumber: 'Contact Number',
+    callNow: 'Call Now',
+    updateImamInfo: 'Update Imam Information',
+    imamName: 'Imam Name',
+    imamPhoto: 'Imam Photo URL',
+    imamContact: 'Contact Number',
+    enterImamName: 'Enter imam name',
+    enterImamPhoto: 'Enter photo URL',
+    enterImamContact: 'Enter contact number',
+    imamUpdated: 'Imam information updated successfully!'
   },
   ur: {
     // Navbar
@@ -315,7 +353,45 @@ export const translations = {
     galleryTitle: 'مسجد گیلری',
     gallerySubtitle: 'ہماری پیاری مسجد کی یادگار لمحات',
     loadingGallery: 'گیلری لوڈ ہو رہی ہے...',
-    noImagesYet: 'ابھی گیلری میں کوئی تصویر نہیں'
+    noImagesYet: 'ابھی گیلری میں کوئی تصویر نہیں',
+    
+    // Committee
+    committeeTitle: 'کمیٹی / نوجوان گروپ',
+    committeeSubtitle: 'ہماری مسجد کمیونٹی کی خدمت کرنے والے سرشار ممبران سے ملیں',
+    noCommitteeMembers: 'ابھی کوئی کمیٹی ممبر شامل نہیں',
+    rank: 'درجہ',
+    workingExperience: 'کام کا تجربہ',
+    addCommitteeMember: 'کمیٹی ممبر شامل کریں',
+    currentCommitteeMembers: 'موجودہ کمیٹی ممبران',
+    memberAdded: 'کمیٹی ممبر کامیابی سے شامل ہو گیا!',
+    memberUpdated: 'کمیٹی ممبر کامیابی سے اپ ڈیٹ ہو گیا!',
+    memberDeleted: 'کمیٹی ممبر حذف ہو گیا!',
+    memberName: 'ممبر کا نام',
+    enterMemberName: 'ممبر کا نام درج کریں',
+    enterPhoneNumber: 'فون نمبر درج کریں',
+    enterExperience: 'کام کا تجربہ درج کریں',
+    enterRank: 'درجہ درج کریں (1-21)',
+    publishMember: 'شائع کریں',
+    unpublishMember: 'غیر شائع کریں',
+    published: 'شائع شدہ',
+    unpublished: 'غیر شائع شدہ',
+    loading: 'لوڈ ہو رہا ہے...',
+    
+    // Imam
+    imamTitle: 'ہمارے امام',
+    imamSubtitle: 'خورڈ مسجد کے روحانی رہنما',
+    noImamInfo: 'امام کی معلومات دستیاب نہیں',
+    imamOfMasjid: 'خورڈ مسجد کے امام',
+    contactNumber: 'رابطہ نمبر',
+    callNow: 'ابھی کال کریں',
+    updateImamInfo: 'امام کی معلومات اپ ڈیٹ کریں',
+    imamName: 'امام کا نام',
+    imamPhoto: 'امام کی تصویر URL',
+    imamContact: 'رابطہ نمبر',
+    enterImamName: 'امام کا نام درج کریں',
+    enterImamPhoto: 'تصویر URL درج کریں',
+    enterImamContact: 'رابطہ نمبر درج کریں',
+    imamUpdated: 'امام کی معلومات کامیابی سے اپ ڈیٹ ہو گئیں!'
   },
   hi: {
     // Navbar
@@ -474,7 +550,45 @@ export const translations = {
     galleryTitle: 'मस्जिद गैलरी',
     gallerySubtitle: 'हमारी प्यारी मस्जिद की यादगार पल',
     loadingGallery: 'गैलरी लोड हो रही है...',
-    noImagesYet: 'अभी गैलरी में कोई छवि नहीं'
+    noImagesYet: 'अभी गैलरी में कोई छवि नहीं',
+    
+    // Committee
+    committeeTitle: 'समिति / युवा समूह',
+    committeeSubtitle: 'हमारी मस्जिद समुदाय की सेवा करने वाले समर्पित सदस्यों से मिलें',
+    noCommitteeMembers: 'अभी कोई समिति सदस्य नहीं जोड़ा गया',
+    rank: 'रैंक',
+    workingExperience: 'कार्य अनुभव',
+    addCommitteeMember: 'समिति सदस्य जोड़ें',
+    currentCommitteeMembers: 'वर्तमान समिति सदस्य',
+    memberAdded: 'समिति सदस्य सफलतापूर्वक जोड़ा गया!',
+    memberUpdated: 'समिति सदस्य सफलतापूर्वक अपडेट किया गया!',
+    memberDeleted: 'समिति सदस्य हटा दिया गया!',
+    memberName: 'सदस्य का नाम',
+    enterMemberName: 'सदस्य का नाम दर्ज करें',
+    enterPhoneNumber: 'फ़ोन नंबर दर्ज करें',
+    enterExperience: 'कार्य अनुभव दर्ज करें',
+    enterRank: 'रैंक दर्ज करें (1-21)',
+    publishMember: 'प्रकाशित करें',
+    unpublishMember: 'अप्रकाशित करें',
+    published: 'प्रकाशित',
+    unpublished: 'अप्रकाशित',
+    loading: 'लोड हो रहा है...',
+    
+    // Imam
+    imamTitle: 'हमारे इमाम',
+    imamSubtitle: 'खोरड मस्जिद के आध्यात्मिक नेता',
+    noImamInfo: 'इमाम की जानकारी उपलब्ध नहीं',
+    imamOfMasjid: 'खोरड मस्जिद के इमाम',
+    contactNumber: 'संपर्क नंबर',
+    callNow: 'अभी कॉल करें',
+    updateImamInfo: 'इमाम की जानकारी अपडेट करें',
+    imamName: 'इमाम का नाम',
+    imamPhoto: 'इमाम की फोटो URL',
+    imamContact: 'संपर्क नंबर',
+    enterImamName: 'इमाम का नाम दर्ज करें',
+    enterImamPhoto: 'फोटो URL दर्ज करें',
+    enterImamContact: 'संपर्क नंबर दर्ज करें',
+    imamUpdated: 'इमाम की जानकारी सफलतापूर्वक अपडेट की गई!'
   }
 };
 
