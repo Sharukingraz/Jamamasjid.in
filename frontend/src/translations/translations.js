@@ -84,6 +84,15 @@ export const translations = {
     quranClass: 'Quran Class',
     meetingRoom: 'Meeting Room',
     registration: 'Registration',
+    donate: 'Donate',
+    
+    // Donation Payment
+    websiteMaintenanceDonation: 'Website Maintenance Donation',
+    donationDisclaimer: 'All donations collected here are strictly used for website maintenance only, not for masjid expenses or any other activities.',
+    donationAmount: 'Donation Amount',
+    payWithUPI: 'Pay with UPI',
+    supportsAllUPI: 'Supports PhonePe, Google Pay, Paytm & all UPI apps',
+    donateForMaintenance: 'Donate ₹10 for website maintenance.',
     
     // Registration
     salahCommitmentRegistration: '5 Daily Salah Commitment Registration',
@@ -207,6 +216,15 @@ export const translations = {
     quranClass: 'قرآن کلاس',
     meetingRoom: 'میٹنگ روم',
     registration: 'رجسٹریشن',
+    donate: 'عطیہ',
+    
+    // Donation Payment
+    websiteMaintenanceDonation: 'ویب سائٹ کی دیکھ بھال کے لیے عطیہ',
+    donationDisclaimer: 'یہاں جمع کیے گئے تمام عطیات صرف ویب سائٹ کی دیکھ بھال کے لیے استعمال ہوتے ہیں، مسجد کے اخراجات یا کسی اور سرگرمی کے لیے نہیں۔',
+    donationAmount: 'عطیہ کی رقم',
+    payWithUPI: 'UPI سے ادائیگی کریں',
+    supportsAllUPI: 'PhonePe, Google Pay, Paytm اور تمام UPI ایپس کو سپورٹ کرتا ہے',
+    donateForMaintenance: 'ویب سائٹ کی دیکھ بھال کے لیے ₹10 عطیہ کریں۔',
     
     // Registration
     salahCommitmentRegistration: '5 وقت کی نماز کی عہد رجسٹریشن',
@@ -330,6 +348,15 @@ export const translations = {
     quranClass: 'कुरान क्लास',
     meetingRoom: 'मीटिंग रूम',
     registration: 'पंजीकरण',
+    donate: 'दान करें',
+    
+    // Donation Payment
+    websiteMaintenanceDonation: 'वेबसाइट रखरखाव दान',
+    donationDisclaimer: 'यहाँ एकत्र किए गए सभी दान केवल वेबसाइट रखरखाव के लिए उपयोग किए जाते हैं, मस्जिद के खर्च या किसी अन्य गतिविधि के लिए नहीं।',
+    donationAmount: 'दान राशि',
+    payWithUPI: 'UPI से भुगतान करें',
+    supportsAllUPI: 'PhonePe, Google Pay, Paytm और सभी UPI ऐप्स का समर्थन करता है',
+    donateForMaintenance: 'वेबसाइट रखरखाव के लिए ₹10 दान करें।',
     
     // Registration
     salahCommitmentRegistration: '5 वक्त की नमाज़ प्रतिबद्धता पंजीकरण',

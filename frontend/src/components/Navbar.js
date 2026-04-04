@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, Home, Globe, BookOpen, Video, UserPlus } from "lucide-react";
+import { Menu, X, Home, Globe, BookOpen, Video, UserPlus, IndianRupee } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
 import RegistrationModal from "./RegistrationModal";
 import MeetingRoomModal from "./MeetingRoomModal";
+import DonationPaymentModal from "./DonationPaymentModal";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
   const [showMeetingRoomModal, setShowMeetingRoomModal] = useState(false);
+  const [showDonationModal, setShowDonationModal] = useState(false);
   const { language, openLanguageModal } = useLanguage();
 
   return (
@@ -125,6 +127,18 @@ const Navbar = () => {
               {t('registration', language)}
             </button>
             
+            <button
+              data-testid="donation-button-menu"
+              onClick={() => {
+                setShowDonationModal(true);
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-emerald-700 hover:text-emerald-800 font-semibold transition-colors text-left"
+            >
+              <IndianRupee className="w-4 h-4" />
+              {t('donateForMaintenance', language)}
+            </button>
+            
             <Link
               to="/admin/login"
               className="block py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors"
@@ -153,6 +167,10 @@ const Navbar = () => {
       <MeetingRoomModal 
         isOpen={showMeetingRoomModal} 
         onClose={() => setShowMeetingRoomModal(false)} 
+      />
+      <DonationPaymentModal 
+        isOpen={showDonationModal} 
+        onClose={() => setShowDonationModal(false)} 
       />
     </nav>
   );
