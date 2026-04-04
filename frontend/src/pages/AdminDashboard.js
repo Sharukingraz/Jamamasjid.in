@@ -575,6 +575,155 @@ const AdminDashboard = () => {
             </div>
           </TabsContent>
 
+          <TabsContent value="gallery">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Plus className="w-5 h-5" />
+                    {t('addGalleryImage', language)}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('imageUrl', language)}</label>
+                    <Input
+                      data-testid="gallery-image-url-input"
+                      type="text"
+                      value={newGalleryImage.image_url}
+                      onChange={(e) => {
+                        setNewGalleryImage({...newGalleryImage, image_url: e.target.value});
+                        setGalleryImagePreview("");
+                      }}
+                      placeholder="https://example.com/image.jpg"
+                      className="bg-slate-50"
+                      disabled={!!galleryImagePreview}
+                    />
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 border-t border-slate-300"></div>
+                    <span className="text-sm text-slate-500">OR</span>
+                    <div className="flex-1 border-t border-slate-300"></div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('uploadImage', language)}</label>
+                    <div className="flex gap-2">
+                      <Input
+                        data-testid="gallery-image-upload-input"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleGalleryImageUpload}
+                        className="bg-slate-50"
+                        disabled={!!newGalleryImage.image_url || uploadingGalleryImage}
+                      />
+                      {galleryImagePreview && (
+                        <Button
+                          type="button"
+                          onClick={clearGalleryImageUpload}
+                          variant="outline"
+                          size="sm"
+                        >
+                          Clear
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500">{t('maxImageSize', language)}</p>
+                  </div>
+                  
+                  {galleryImagePreview && (
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('imagePreview', language)}</label>
+                      <div className="relative w-full h-48 bg-slate-100 rounded-lg overflow-hidden">
+                        <img
+                          src={galleryImagePreview}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('title', language)} {t('optional', language)}</label>
+                    <Input
+                      data-testid="gallery-title-input"
+                      type="text"
+                      value={newGalleryImage.title}
+                      onChange={(e) => setNewGalleryImage({...newGalleryImage, title: e.target.value})}
+                      placeholder={t('enterImageTitle', language)}
+                      className="bg-slate-50"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('description', language)} {t('optional', language)}</label>
+                    <Input
+                      data-testid="gallery-description-input"
+                      type="text"
+                      value={newGalleryImage.description}
+                      onChange={(e) => setNewGalleryImage({...newGalleryImage, description: e.target.value})}
+                      placeholder={t('enterImageDescription', language)}
+                      className="bg-slate-50"
+                    />
+                  </div>
+                  
+                  <Button
+                    data-testid="add-gallery-image-button"
+                    onClick={addGalleryImage}
+                    className="w-full bg-emerald-700 hover:bg-emerald-800"
+                  >
+                    {t('addGalleryImage', language)}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Images className="w-5 h-5" />
+                    {t('currentGalleryImages', language)}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {galleryImages.length === 0 ? (
+                      <p className="text-slate-500 text-center py-8 col-span-full">{t('noGalleryImages', language)}</p>
+                    ) : (
+                      galleryImages.map((image) => (
+                        <div
+                          key={image.id}
+                          data-testid={`gallery-admin-item-${image.id}`}
+                          className="relative group bg-slate-50 rounded-lg overflow-hidden shadow-sm"
+                        >
+                          <img
+                            src={image.image_url}
+                            alt={image.title || 'Gallery'}
+                            className="w-full h-40 object-cover"
+                          />
+                          <div className="p-3">
+                            <p className="font-medium text-sm truncate">{image.title || t('noTitle', language)}</p>
+                            <p className="text-xs text-slate-600 truncate">{image.description || t('noDescription', language)}</p>
+                          </div>
+                          <Button
+                            data-testid={`delete-gallery-${image.id}`}
+                            onClick={() => deleteGalleryImage(image.id)}
+                            variant="destructive"
+                            size="sm"
+                            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
           <TabsContent value="registrations">
             <Card>
               <CardHeader>

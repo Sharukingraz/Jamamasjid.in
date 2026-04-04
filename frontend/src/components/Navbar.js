@@ -128,17 +128,15 @@ const Navbar = () => {
               {t('quranClass', language)}
             </button>
             
-            <button
+            <Link
+              to="/gallery"
               data-testid="masjid-gallery-button"
-              onClick={() => {
-                // Navigate to gallery page
-                setIsOpen(false);
-              }}
+              onClick={() => setIsOpen(false)}
               className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
             >
               <ImageIcon className="w-4 h-4" />
               {t('masjidGallery', language)}
-            </button>
+            </Link>
             
             <button
               data-testid="halaqah-button"
