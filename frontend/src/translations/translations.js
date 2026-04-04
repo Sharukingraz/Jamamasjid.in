@@ -194,7 +194,14 @@ export const translations = {
     enterImamName: 'Enter imam name',
     enterImamPhoto: 'Enter photo URL',
     enterImamContact: 'Enter contact number',
-    imamUpdated: 'Imam information updated successfully!'
+    imamUpdated: 'Imam information updated successfully!',
+    
+    // About Masjid
+    aboutMasjidTitle: 'About Khorad Masjid',
+    aboutMasjidSubtitle: 'Learn about our beloved masjid and its rich history',
+    historyOfMasjid: 'History of Masjid',
+    comingSoon: 'Coming Soon',
+    historyComingSoon: 'The detailed history of Khorad Masjid will be added soon. Stay tuned for updates about our masjid heritage and community.'
   },
   ur: {
     // Navbar
@@ -391,7 +398,14 @@ export const translations = {
     enterImamName: 'امام کا نام درج کریں',
     enterImamPhoto: 'تصویر URL درج کریں',
     enterImamContact: 'رابطہ نمبر درج کریں',
-    imamUpdated: 'امام کی معلومات کامیابی سے اپ ڈیٹ ہو گئیں!'
+    imamUpdated: 'امام کی معلومات کامیابی سے اپ ڈیٹ ہو گئیں!',
+    
+    // About Masjid
+    aboutMasjidTitle: 'خورڈ مسجد کے بارے میں',
+    aboutMasjidSubtitle: 'ہماری پیاری مسجد اور اس کی تاریخ کے بارے میں جانیں',
+    historyOfMasjid: 'مسجد کی تاریخ',
+    comingSoon: 'جلد آرہا ہے',
+    historyComingSoon: 'خورڈ مسجد کی تفصیلی تاریخ جلد شامل کی جائے گی۔ ہماری مسجد کی وراثت اور کمیونٹی کے بارے میں اپ ڈیٹس کے لیے منتظر رہیں۔'
   },
   hi: {
     // Navbar
@@ -588,7 +602,14 @@ export const translations = {
     enterImamName: 'इमाम का नाम दर्ज करें',
     enterImamPhoto: 'फोटो URL दर्ज करें',
     enterImamContact: 'संपर्क नंबर दर्ज करें',
-    imamUpdated: 'इमाम की जानकारी सफलतापूर्वक अपडेट की गई!'
+    imamUpdated: 'इमाम की जानकारी सफलतापूर्वक अपडेट की गई!',
+    
+    // About Masjid
+    aboutMasjidTitle: 'खोरड मस्जिद के बारे में',
+    aboutMasjidSubtitle: 'हमारी प्यारी मस्जिद और इसके इतिहास के बारे में जानें',
+    historyOfMasjid: 'मस्जिद का इतिहास',
+    comingSoon: 'जल्द आ रहा है',
+    historyComingSoon: 'खोरड मस्जिद का विस्तृत इतिहास जल्द ही जोड़ा जाएगा। हमारी मस्जिद विरासत और समुदाय के बारे में अपडेट के लिए बने रहें।'
   }
 };
 

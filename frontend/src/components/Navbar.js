@@ -84,17 +84,15 @@ const Navbar = () => {
               {t('home', language)}
             </Link>
             
-            <button
+            <Link
+              to="/about"
               data-testid="about-masjid-button"
-              onClick={() => {
-                // Navigate to about section or page
-                setIsOpen(false);
-              }}
+              onClick={() => setIsOpen(false)}
               className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
             >
               <Info className="w-4 h-4" />
               {t('aboutMasjid', language)}
-            </button>
+            </Link>
             
             <Link
               to="/ramzan-challenge"
