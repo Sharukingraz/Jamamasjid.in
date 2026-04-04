@@ -83,6 +83,7 @@ export const translations = {
     
     // New Menu Items
     quranClass: 'Quran Class',
+    halaqah: 'Halaqah',
     meetingRoom: 'Meeting Room',
     registration: 'Registration',
     donate: 'Donate',
@@ -216,6 +217,7 @@ export const translations = {
     
     // New Menu Items
     quranClass: 'قرآن کلاس',
+    halaqah: 'حلقہ',
     meetingRoom: 'میٹنگ روم',
     registration: 'رجسٹریشن',
     donate: 'عطیہ',
@@ -349,6 +351,7 @@ export const translations = {
     
     // New Menu Items
     quranClass: 'कुरान क्लास',
+    halaqah: 'हलकाह',
     meetingRoom: 'मीटिंग रूम',
     registration: 'पंजीकरण',
     donate: 'दान करें',

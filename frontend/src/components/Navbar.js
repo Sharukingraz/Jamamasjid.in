@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, Home, Globe, BookOpen, Video, UserPlus, IndianRupee } from "lucide-react";
+import { Menu, X, Home, Globe, BookOpen, Video, UserPlus, IndianRupee, Users } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
@@ -101,6 +101,18 @@ const Navbar = () => {
             >
               <BookOpen className="w-4 h-4" />
               {t('quranClass', language)}
+            </button>
+            
+            <button
+              data-testid="halaqah-button"
+              onClick={() => {
+                window.open('https://quran.space/room/WWST7YYX5', '_blank');
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <Users className="w-4 h-4" />
+              {t('halaqah', language)}
             </button>
             
             <button
