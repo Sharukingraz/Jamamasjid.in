@@ -72,6 +72,7 @@ export const translations = {
     // Footer
     allRightsReserved: '© 2024 All rights reserved by Salah Accountability Squad',
     joinWhatsAppGroup: 'Join WhatsApp Group',
+    viewOnMap: 'View Location on Map',
     
     // Language Modal
     selectLanguage: 'Select Your Language',
@@ -204,6 +205,7 @@ export const translations = {
     // Footer
     allRightsReserved: '© 2024 تمام حقوق محفوظ ہیں صلاح اکاؤنٹیبلٹی اسکواڈ',
     joinWhatsAppGroup: 'واٹس ایپ گروپ میں شامل ہوں',
+    viewOnMap: 'نقشے پر مقام دیکھیں',
     
     // Language Modal
     selectLanguage: 'اپنی زبان منتخب کریں',
@@ -336,6 +338,7 @@ export const translations = {
     // Footer
     allRightsReserved: '© 2024 सर्वाधिकार सुरक्षित सलाह अकाउंटेबिलिटी स्क्वाड',
     joinWhatsAppGroup: 'व्हाट्सएप ग्रुप में शामिल हों',
+    viewOnMap: 'मानचित्र पर स्थान देखें',
     
     // Language Modal
     selectLanguage: 'अपनी भाषा चुनें',
