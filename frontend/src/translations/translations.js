@@ -114,7 +114,13 @@ export const translations = {
     makePrivate: 'Make List Private',
     listVisibility: 'List Visibility',
     publicList: 'Public',
-    privateList: 'Private'
+    privateList: 'Private',
+    status: 'Status',
+    pending: 'Pending',
+    accepted: 'Accepted',
+    rejected: 'Rejected',
+    updateStatus: 'Update Status',
+    statusUpdated: 'Status updated successfully'
   },
   ur: {
     // Navbar
@@ -231,7 +237,13 @@ export const translations = {
     makePrivate: 'فہرست نجی بنائیں',
     listVisibility: 'فہرست کی مرئیت',
     publicList: 'عوامی',
-    privateList: 'نجی'
+    privateList: 'نجی',
+    status: 'حیثیت',
+    pending: 'زیر التواء',
+    accepted: 'منظور شدہ',
+    rejected: 'مسترد',
+    updateStatus: 'حیثیت اپ ڈیٹ کریں',
+    statusUpdated: 'حیثیت کامیابی سے اپ ڈیٹ ہو گئی'
   },
   hi: {
     // Navbar
@@ -348,7 +360,13 @@ export const translations = {
     makePrivate: 'सूची निजी करें',
     listVisibility: 'सूची दृश्यता',
     publicList: 'सार्वजनिक',
-    privateList: 'निजी'
+    privateList: 'निजी',
+    status: 'स्थिति',
+    pending: 'लंबित',
+    accepted: 'स्वीकृत',
+    rejected: 'अस्वीकृत',
+    updateStatus: 'स्थिति अपडेट करें',
+    statusUpdated: 'स्थिति सफलतापूर्वक अपडेट की गई'
   }
 };
 

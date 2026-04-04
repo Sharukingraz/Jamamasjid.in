@@ -119,6 +119,7 @@ class Registration(BaseModel):
     place: str
     aadhaar: Optional[str] = None
     commitment: bool
+    status: str = "pending"  # pending, accepted, rejected
     registered_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class RegistrationCreate(BaseModel):
@@ -127,6 +128,9 @@ class RegistrationCreate(BaseModel):
     place: str
     aadhaar: Optional[str] = None
     commitment: bool
+
+class RegistrationStatusUpdate(BaseModel):
+    status: str  # pending, accepted, rejected
 
 class RegistrationSettings(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -358,6 +362,21 @@ async def update_registration_settings(settings: RegistrationSettings, username:
     doc = settings.model_dump()
     await db.registration_settings.insert_one(doc)
     return {"message": "Settings updated successfully"}
+
+@api_router.put("/registrations/{registration_id}/status")
+async def update_registration_status(registration_id: str, status_update: RegistrationStatusUpdate, username: str = Depends(verify_token)):
+    if status_update.status not in ["pending", "accepted", "rejected"]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    
+    result = await db.registrations.update_one(
+        {"id": registration_id},
+        {"$set": {"status": status_update.status}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    
+    return {"message": "Status updated successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)

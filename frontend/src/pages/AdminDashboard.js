@@ -140,6 +140,31 @@ const AdminDashboard = () => {
     }
   };
 
+  const updateRegistrationStatus = async (registrationId, newStatus) => {
+    try {
+      await axios.put(`${API}/registrations/${registrationId}/status`, 
+        { status: newStatus }, 
+        getAuthHeaders()
+      );
+      toast.success(t('statusUpdated', language));
+      fetchRegistrations();
+    } catch (error) {
+      console.error('Error updating status:', error);
+      toast.error('Failed to update status');
+    }
+  };
+
+  const getStatusBadgeColor = (status) => {
+    switch(status) {
+      case 'accepted':
+        return 'bg-green-100 text-green-800 border-green-300';
+      case 'rejected':
+        return 'bg-red-100 text-red-800 border-red-300';
+      default:
+        return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin/login');
@@ -396,29 +421,61 @@ const AdminDashboard = () => {
                         key={reg.id}
                         className="p-4 bg-slate-50 rounded-lg border border-slate-200"
                       >
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <p className="text-sm text-slate-600">{t('name', language)}</p>
-                            <p className="font-semibold">{reg.name}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-slate-600">{t('phoneNumber', language)}</p>
-                            <p className="font-semibold">{reg.phone}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-slate-600">{t('place', language)}</p>
-                            <p className="font-semibold">{reg.place}</p>
-                          </div>
-                          {reg.aadhaar && (
+                        <div className="flex justify-between items-start mb-3">
+                          <div className="flex-1 grid grid-cols-2 gap-2">
                             <div>
-                              <p className="text-sm text-slate-600">{t('aadhaarNumber', language)}</p>
-                              <p className="font-semibold">{reg.aadhaar}</p>
+                              <p className="text-sm text-slate-600">{t('name', language)}</p>
+                              <p className="font-semibold">{reg.name}</p>
                             </div>
-                          )}
-                          <div className="col-span-2">
-                            <p className="text-xs text-slate-500">
-                              {t('registeredOn', language)}: {new Date(reg.registered_at).toLocaleDateString()}
-                            </p>
+                            <div>
+                              <p className="text-sm text-slate-600">{t('phoneNumber', language)}</p>
+                              <p className="font-semibold">{reg.phone}</p>
+                            </div>
+                            <div>
+                              <p className="text-sm text-slate-600">{t('place', language)}</p>
+                              <p className="font-semibold">{reg.place}</p>
+                            </div>
+                            {reg.aadhaar && (
+                              <div>
+                                <p className="text-sm text-slate-600">{t('aadhaarNumber', language)}</p>
+                                <p className="font-semibold">{reg.aadhaar}</p>
+                              </div>
+                            )}
+                          </div>
+                          <div className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusBadgeColor(reg.status || 'pending')}`}>
+                            {t(reg.status || 'pending', language)}
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-2 pt-3 border-t border-slate-200">
+                          <p className="text-xs text-slate-500 flex-1">
+                            {t('registeredOn', language)}: {new Date(reg.registered_at).toLocaleDateString()}
+                          </p>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => updateRegistrationStatus(reg.id, 'accepted')}
+                              className="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1"
+                              disabled={reg.status === 'accepted'}
+                            >
+                              {t('accepted', language)}
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={() => updateRegistrationStatus(reg.id, 'pending')}
+                              className="bg-yellow-600 hover:bg-yellow-700 text-white text-xs px-3 py-1"
+                              disabled={reg.status === 'pending'}
+                            >
+                              {t('pending', language)}
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={() => updateRegistrationStatus(reg.id, 'rejected')}
+                              className="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1"
+                              disabled={reg.status === 'rejected'}
+                            >
+                              {t('rejected', language)}
+                            </Button>
                           </div>
                         </div>
                       </div>
