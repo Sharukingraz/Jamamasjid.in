@@ -96,10 +96,6 @@ const AdminLoginPage = () => {
             >
               {loading ? 'Logging in...' : t('login', language)}
             </Button>
-            
-            <p className="text-sm text-center text-slate-500 mt-4">
-              {t('defaultCredentials', language)}
-            </p>
           </form>
         </CardContent>
       </Card>
