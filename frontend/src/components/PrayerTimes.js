@@ -34,6 +34,15 @@ const PrayerTimes = () => {
     }
   };
 
+  // Convert 24-hour format to 12-hour format with AM/PM
+  const convertTo12Hour = (time24) => {
+    const [hours, minutes] = time24.split(':');
+    let hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12 || 12;
+    return `${hour}:${minutes} ${ampm}`;
+  };
+
   const calculateNextPrayer = () => {
     if (!prayerTimes) return;
 
@@ -65,11 +74,11 @@ const PrayerTimes = () => {
   }
 
   const prayers = [
-    { name: 'fajr', displayName: t('fajr', language), time: prayerTimes.fajr },
-    { name: 'dhuhr', displayName: t('dhuhr', language), time: prayerTimes.dhuhr },
-    { name: 'asr', displayName: t('asr', language), time: prayerTimes.asr },
-    { name: 'maghrib', displayName: t('maghrib', language), time: prayerTimes.maghrib },
-    { name: 'isha', displayName: t('isha', language), time: prayerTimes.isha }
+    { name: 'fajr', displayName: t('fajr', language), time: convertTo12Hour(prayerTimes.fajr) },
+    { name: 'dhuhr', displayName: t('dhuhr', language), time: convertTo12Hour(prayerTimes.dhuhr) },
+    { name: 'asr', displayName: t('asr', language), time: convertTo12Hour(prayerTimes.asr) },
+    { name: 'maghrib', displayName: t('maghrib', language), time: convertTo12Hour(prayerTimes.maghrib) },
+    { name: 'isha', displayName: t('isha', language), time: convertTo12Hour(prayerTimes.isha) }
   ];
 
   return (
