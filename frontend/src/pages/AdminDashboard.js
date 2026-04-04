@@ -1,18 +1,21 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Clock, Image, LogOut, Plus, Trash2 } from "lucide-react";
+import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { toast } from "sonner";
+import { useLanguage } from "../context/LanguageContext";
+import { t } from "../translations/translations";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const { language } = useLanguage();
   const [prayerTimes, setPrayerTimes] = useState({
     fajr: "",
     dhuhr: "",
@@ -28,6 +31,8 @@ const AdminDashboard = () => {
     message: "",
     order: 0
   });
+  const [registrations, setRegistrations] = useState([]);
+  const [listPublic, setListPublic] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
@@ -37,6 +42,8 @@ const AdminDashboard = () => {
     }
     fetchPrayerTimes();
     fetchSliderItems();
+    fetchRegistrations();
+    fetchRegistrationSettings();
   }, []);
 
   const getAuthHeaders = () => {
@@ -104,6 +111,35 @@ const AdminDashboard = () => {
     }
   };
 
+  const fetchRegistrations = async () => {
+    try {
+      const response = await axios.get(`${API}/registrations`, getAuthHeaders());
+      setRegistrations(response.data);
+    } catch (error) {
+      console.error('Error fetching registrations:', error);
+    }
+  };
+
+  const fetchRegistrationSettings = async () => {
+    try {
+      const response = await axios.get(`${API}/registration-settings`, getAuthHeaders());
+      setListPublic(response.data.list_public || false);
+    } catch (error) {
+      console.error('Error fetching settings:', error);
+    }
+  };
+
+  const toggleListVisibility = async () => {
+    try {
+      await axios.post(`${API}/registration-settings`, { list_public: !listPublic }, getAuthHeaders());
+      setListPublic(!listPublic);
+      toast.success(`List is now ${!listPublic ? 'public' : 'private'}`);
+    } catch (error) {
+      console.error('Error updating settings:', error);
+      toast.error('Failed to update settings');
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin/login');
@@ -129,9 +165,10 @@ const AdminDashboard = () => {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="prayer-times" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 max-w-md">
-            <TabsTrigger value="prayer-times">Prayer Times</TabsTrigger>
-            <TabsTrigger value="slider">Hero Slider</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 max-w-2xl">
+            <TabsTrigger value="prayer-times">{t('prayerTimes', language)}</TabsTrigger>
+            <TabsTrigger value="slider">{t('heroSlider', language)}</TabsTrigger>
+            <TabsTrigger value="registrations">{t('registrations', language)}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="prayer-times">
@@ -323,6 +360,73 @@ const AdminDashboard = () => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="registrations">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="w-5 h-5" />
+                    {t('manageRegistrations', language)}
+                  </CardTitle>
+                  <Button
+                    onClick={toggleListVisibility}
+                    variant={listPublic ? "default" : "outline"}
+                    className="flex items-center gap-2"
+                  >
+                    {listPublic ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                    {listPublic ? t('makePrivate', language) : t('makePublic', language)}
+                  </Button>
+                </div>
+                <p className="text-sm text-slate-600 mt-2">
+                  {t('listVisibility', language)}: <span className="font-semibold">{listPublic ? t('publicList', language) : t('privateList', language)}</span>
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-4">
+                  <p className="text-lg font-semibold">{t('totalRegistrations', language)}: {registrations.length}</p>
+                </div>
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {registrations.length === 0 ? (
+                    <p className="text-slate-500 text-center py-8">No registrations yet</p>
+                  ) : (
+                    registrations.map((reg) => (
+                      <div
+                        key={reg.id}
+                        className="p-4 bg-slate-50 rounded-lg border border-slate-200"
+                      >
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <p className="text-sm text-slate-600">{t('name', language)}</p>
+                            <p className="font-semibold">{reg.name}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-slate-600">{t('phoneNumber', language)}</p>
+                            <p className="font-semibold">{reg.phone}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-slate-600">{t('place', language)}</p>
+                            <p className="font-semibold">{reg.place}</p>
+                          </div>
+                          {reg.aadhaar && (
+                            <div>
+                              <p className="text-sm text-slate-600">{t('aadhaarNumber', language)}</p>
+                              <p className="font-semibold">{reg.aadhaar}</p>
+                            </div>
+                          )}
+                          <div className="col-span-2">
+                            <p className="text-xs text-slate-500">
+                              {t('registeredOn', language)}: {new Date(reg.registered_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>

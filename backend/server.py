@@ -111,6 +111,27 @@ class UserProgressUpdate(BaseModel):
     day: int
     completed_challenges: List[str]
 
+class Registration(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    place: str
+    aadhaar: Optional[str] = None
+    commitment: bool
+    registered_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class RegistrationCreate(BaseModel):
+    name: str
+    phone: str
+    place: str
+    aadhaar: Optional[str] = None
+    commitment: bool
+
+class RegistrationSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    list_public: bool = False
+
 # Helper functions
 def create_access_token(data: dict):
     to_encode = data.copy()
@@ -290,6 +311,53 @@ async def update_user_progress(progress_update: UserProgressUpdate):
         doc['updated_at'] = doc['updated_at'].isoformat()
         await db.user_progress.insert_one(doc)
         return user_progress
+
+# Registration endpoints
+@api_router.post("/registrations", response_model=Registration)
+async def create_registration(registration: RegistrationCreate):
+    reg = Registration(**registration.model_dump())
+    doc = reg.model_dump()
+    doc['registered_at'] = doc['registered_at'].isoformat()
+    await db.registrations.insert_one(doc)
+    return reg
+
+@api_router.get("/registrations", response_model=List[Registration])
+async def get_registrations(username: str = Depends(verify_token)):
+    registrations = await db.registrations.find({}, {"_id": 0}).sort("registered_at", -1).to_list(1000)
+    
+    for item in registrations:
+        if isinstance(item.get('registered_at'), str):
+            item['registered_at'] = datetime.fromisoformat(item['registered_at'])
+    
+    return registrations
+
+@api_router.get("/registrations/public", response_model=List[Registration])
+async def get_public_registrations():
+    settings = await db.registration_settings.find_one({}, {"_id": 0})
+    if not settings or not settings.get('list_public', False):
+        raise HTTPException(status_code=403, detail="Registration list is private")
+    
+    registrations = await db.registrations.find({}, {"_id": 0, "phone": 0, "aadhaar": 0}).sort("registered_at", -1).to_list(1000)
+    
+    for item in registrations:
+        if isinstance(item.get('registered_at'), str):
+            item['registered_at'] = datetime.fromisoformat(item['registered_at'])
+    
+    return registrations
+
+@api_router.get("/registration-settings")
+async def get_registration_settings(username: str = Depends(verify_token)):
+    settings = await db.registration_settings.find_one({}, {"_id": 0})
+    if not settings:
+        return {"list_public": False}
+    return settings
+
+@api_router.post("/registration-settings")
+async def update_registration_settings(settings: RegistrationSettings, username: str = Depends(verify_token)):
+    await db.registration_settings.delete_many({})
+    doc = settings.model_dump()
+    await db.registration_settings.insert_one(doc)
+    return {"message": "Settings updated successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)

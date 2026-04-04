@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, Home, Globe } from "lucide-react";
+import { Menu, X, Home, Globe, BookOpen, Video, UserPlus } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
+import RegistrationModal from "./RegistrationModal";
+import MeetingRoomModal from "./MeetingRoomModal";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+  const [showMeetingRoomModal, setShowMeetingRoomModal] = useState(false);
   const { language, openLanguageModal } = useLanguage();
 
   return (
@@ -84,6 +88,43 @@ const Navbar = () => {
             >
               {t('ramzanChallenge', language)}
             </Link>
+            
+            <button
+              data-testid="quran-class-button"
+              onClick={() => {
+                window.open('https://your-quran-class-link.com', '_blank');
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <BookOpen className="w-4 h-4" />
+              {t('quranClass', language)}
+            </button>
+            
+            <button
+              data-testid="meeting-room-button"
+              onClick={() => {
+                setShowMeetingRoomModal(true);
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <Video className="w-4 h-4" />
+              {t('meetingRoom', language)}
+            </button>
+            
+            <button
+              data-testid="registration-button"
+              onClick={() => {
+                setShowRegistrationModal(true);
+                setIsOpen(false);
+              }}
+              className="flex items-center gap-2 w-full py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors text-left"
+            >
+              <UserPlus className="w-4 h-4" />
+              {t('registration', language)}
+            </button>
+            
             <Link
               to="/admin/login"
               className="block py-2 text-slate-700 hover:text-emerald-700 font-medium transition-colors"
@@ -104,6 +145,15 @@ const Navbar = () => {
           </div>
         )}
       </div>
+      
+      <RegistrationModal 
+        isOpen={showRegistrationModal} 
+        onClose={() => setShowRegistrationModal(false)} 
+      />
+      <MeetingRoomModal 
+        isOpen={showMeetingRoomModal} 
+        onClose={() => setShowMeetingRoomModal(false)} 
+      />
     </nav>
   );
 };

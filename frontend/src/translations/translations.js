@@ -78,7 +78,43 @@ export const translations = {
     chooseLanguage: 'Please choose your preferred language',
     english: 'English',
     urdu: 'اردو',
-    hindi: 'हिंदी'
+    hindi: 'हिंदी',
+    
+    // New Menu Items
+    quranClass: 'Quran Class',
+    meetingRoom: 'Meeting Room',
+    registration: 'Registration',
+    
+    // Registration
+    salahCommitmentRegistration: '5 Daily Salah Commitment Registration',
+    registerForCommitment: 'Register to commit to daily prayers',
+    name: 'Name',
+    phoneNumber: 'Phone Number',
+    place: 'Place',
+    aadhaarNumber: 'Aadhaar Number',
+    commitmentText: 'I commit to performing 5 time daily Salah (Namaz) regularly. If I miss any prayer, I accept a self-imposed penalty, and if I fulfill my prayers, I allow myself a reward.',
+    register: 'Register',
+    submitting: 'Submitting...',
+    pleaseAcceptCommitment: 'Please accept the commitment to register',
+    registrationSuccess: 'You are successfully registered for the 5 Daily Salah Commitment. May Allah help you stay consistent 🤲',
+    registrationError: 'Failed to register. Please try again.',
+    
+    // Meeting Room
+    enterPasswordToJoin: 'Enter password to join the meeting',
+    joinMeeting: 'Join Meeting',
+    incorrectPassword: 'Incorrect password. Please try again.',
+    
+    // Admin - Registrations
+    registrations: 'Registrations',
+    manageRegistrations: 'Manage Salah Commitment Registrations',
+    viewRegistrations: 'View Registrations',
+    totalRegistrations: 'Total Registrations',
+    registeredOn: 'Registered On',
+    makePublic: 'Make List Public',
+    makePrivate: 'Make List Private',
+    listVisibility: 'List Visibility',
+    publicList: 'Public',
+    privateList: 'Private'
   },
   ur: {
     // Navbar
@@ -159,7 +195,43 @@ export const translations = {
     chooseLanguage: 'براہ کرم اپنی پسندیدہ زبان منتخب کریں',
     english: 'English',
     urdu: 'اردو',
-    hindi: 'हिंदी'
+    hindi: 'हिंदी',
+    
+    // New Menu Items
+    quranClass: 'قرآن کلاس',
+    meetingRoom: 'میٹنگ روم',
+    registration: 'رجسٹریشن',
+    
+    // Registration
+    salahCommitmentRegistration: '5 وقت کی نماز کی عہد رجسٹریشن',
+    registerForCommitment: 'روزانہ کی نمازوں کے لیے عہد کرنے کے لیے رجسٹر کریں',
+    name: 'نام',
+    phoneNumber: 'فون نمبر',
+    place: 'جگہ',
+    aadhaarNumber: 'آدھار نمبر',
+    commitmentText: 'میں 5 وقت کی نماز باقاعدگی سے ادا کرنے کا عہد کرتا ہوں۔ اگر میں کوئی نماز چھوڑ دیتا ہوں تو میں خود پر جرمانہ قبول کرتا ہوں، اور اگر میں اپنی نمازیں پوری کرتا ہوں تو میں خود کو انعام دینے کی اجازت دیتا ہوں۔',
+    register: 'رجسٹر کریں',
+    submitting: 'جمع کرایا جا رہا ہے...',
+    pleaseAcceptCommitment: 'رجسٹر کرنے کے لیے براہ کرم عہد قبول کریں',
+    registrationSuccess: 'آپ نے کامیابی سے 5 وقت کی نماز کے عہد کے لیے رجسٹر کر لیا ہے۔ اللہ آپ کو مستقل رہنے میں مدد کرے 🤲',
+    registrationError: 'رجسٹر کرنے میں ناکام۔ براہ کرم دوبارہ کوشش کریں۔',
+    
+    // Meeting Room
+    enterPasswordToJoin: 'میٹنگ میں شامل ہونے کے لیے پاس ورڈ درج کریں',
+    joinMeeting: 'میٹنگ میں شامل ہوں',
+    incorrectPassword: 'غلط پاس ورڈ۔ براہ کرم دوبارہ کوشش کریں۔',
+    
+    // Admin - Registrations
+    registrations: 'رجسٹریشنز',
+    manageRegistrations: 'نماز کی عہد رجسٹریشنز کا انتظام کریں',
+    viewRegistrations: 'رجسٹریشنز دیکھیں',
+    totalRegistrations: 'کل رجسٹریشنز',
+    registeredOn: 'رجسٹر ہوا',
+    makePublic: 'فہرست عوامی بنائیں',
+    makePrivate: 'فہرست نجی بنائیں',
+    listVisibility: 'فہرست کی مرئیت',
+    publicList: 'عوامی',
+    privateList: 'نجی'
   },
   hi: {
     // Navbar
@@ -240,7 +312,43 @@ export const translations = {
     chooseLanguage: 'कृपया अपनी पसंदीदा भाषा चुनें',
     english: 'English',
     urdu: 'اردو',
-    hindi: 'हिंदी'
+    hindi: 'हिंदी',
+    
+    // New Menu Items
+    quranClass: 'कुरान क्लास',
+    meetingRoom: 'मीटिंग रूम',
+    registration: 'पंजीकरण',
+    
+    // Registration
+    salahCommitmentRegistration: '5 वक्त की नमाज़ प्रतिबद्धता पंजीकरण',
+    registerForCommitment: 'दैनिक नमाज़ों के लिए प्रतिबद्ध होने के लिए पंजीकरण करें',
+    name: 'नाम',
+    phoneNumber: 'फ़ोन नंबर',
+    place: 'स्थान',
+    aadhaarNumber: 'आधार नंबर',
+    commitmentText: 'मैं नियमित रूप से 5 वक्त की नमाज़ पढ़ने का वचन देता/देती हूँ। अगर मैं कोई नमाज़ छोड़ता/छोड़ती हूँ, तो मैं स्व-लगाया जुर्माना स्वीकार करता/करती हूँ, और अगर मैं अपनी नमाज़ें पूरी करता/करती हूँ, तो मैं खुद को पुरस्कार देने की अनुमति देता/देती हूँ।',
+    register: 'पंजीकरण करें',
+    submitting: 'सबमिट किया जा रहा है...',
+    pleaseAcceptCommitment: 'पंजीकरण करने के लिए कृपया प्रतिबद्धता स्वीकार करें',
+    registrationSuccess: 'आप 5 दैनिक नमाज़ प्रतिबद्धता के लिए सफलतापूर्वक पंजीकृत हो गए हैं। अल्लाह आपको निरंतर रहने में मदद करे 🤲',
+    registrationError: 'पंजीकरण विफल रहा। कृपया पुनः प्रयास करें।',
+    
+    // Meeting Room
+    enterPasswordToJoin: 'मीटिंग में शामिल होने के लिए पासवर्ड दर्ज करें',
+    joinMeeting: 'मीटिंग में शामिल हों',
+    incorrectPassword: 'गलत पासवर्ड। कृपया पुनः प्रयास करें।',
+    
+    // Admin - Registrations
+    registrations: 'पंजीकरण',
+    manageRegistrations: 'नमाज़ प्रतिबद्धता पंजीकरण प्रबंधित करें',
+    viewRegistrations: 'पंजीकरण देखें',
+    totalRegistrations: 'कुल पंजीकरण',
+    registeredOn: 'पंजीकृत',
+    makePublic: 'सूची सार्वजनिक करें',
+    makePrivate: 'सूची निजी करें',
+    listVisibility: 'सूची दृश्यता',
+    publicList: 'सार्वजनिक',
+    privateList: 'निजी'
   }
 };
 
