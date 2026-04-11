@@ -1671,6 +1671,17 @@ const AdminDashboard = () => {
                         data-testid={`donation-record-${donation.id}`}
                         className="border border-slate-200 rounded-lg p-4 bg-white shadow-sm"
                       >
+                        {/* Source Badge */}
+                        <div className="mb-3">
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            donation.source === 'imdaad' 
+                              ? 'bg-purple-100 text-purple-800 border border-purple-300' 
+                              : 'bg-blue-100 text-blue-800 border border-blue-300'
+                          }`}>
+                            {donation.source === 'imdaad' ? t('imdaadSource', language) : t('websiteMaintenanceSource', language)}
+                          </span>
+                        </div>
+                        
                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                           <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div>

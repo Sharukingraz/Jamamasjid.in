@@ -11,7 +11,7 @@ import { toast } from "sonner";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const DonationPaymentModal = ({ isOpen, onClose }) => {
+const DonationPaymentModal = ({ isOpen, onClose, source = "website_maintenance", title = null }) => {
   const { language } = useLanguage();
   const [upiSettings, setUpiSettings] = useState({
     upi_id: "",
@@ -26,7 +26,7 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
     name: "",
     phone: "",
     address: "",
-    amount: "10",
+    amount: source === "imdaad" ? "" : "10",
     utr_number: ""
   });
 
@@ -40,11 +40,11 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
         name: "",
         phone: "",
         address: "",
-        amount: "10",
+        amount: source === "imdaad" ? "" : "10",
         utr_number: ""
       });
     }
-  }, [isOpen]);
+  }, [isOpen, source]);
 
   const fetchUPISettings = async () => {
     try {
@@ -76,10 +76,19 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
       toast.error(t('fillRequiredFields', language));
       return;
     }
+    
+    // For imdaad, amount is required
+    if (source === "imdaad" && !donationForm.amount) {
+      toast.error(t('fillRequiredFields', language));
+      return;
+    }
 
     setSubmitting(true);
     try {
-      await axios.post(`${API}/donations`, donationForm);
+      await axios.post(`${API}/donations`, {
+        ...donationForm,
+        source: source
+      });
       setSubmitted(true);
       toast.success(t('donationSubmitted', language));
     } catch (error) {
@@ -98,18 +107,20 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
             <IndianRupee className="w-8 h-8 text-white" />
           </div>
           <DialogTitle className="text-2xl font-bold font-serif text-emerald-900 text-center">
-            {t('websiteMaintenanceDonation', language)}
+            {title || t('websiteMaintenanceDonation', language)}
           </DialogTitle>
           <DialogDescription className="text-center text-slate-700 text-base leading-relaxed">
-            {t('donationDisclaimer', language)}
+            {source === "imdaad" ? t('imdaadDisclaimer', language) : t('donationDisclaimer', language)}
           </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4 py-4">
-          <div className="bg-emerald-50 p-4 rounded-lg border-2 border-emerald-200 text-center">
-            <p className="text-sm text-slate-600 mb-2">{t('donationAmount', language)}</p>
-            <p className="text-4xl font-bold text-emerald-900">₹10</p>
-          </div>
+          {source !== "imdaad" && (
+            <div className="bg-emerald-50 p-4 rounded-lg border-2 border-emerald-200 text-center">
+              <p className="text-sm text-slate-600 mb-2">{t('donationAmount', language)}</p>
+              <p className="text-4xl font-bold text-emerald-900">₹10</p>
+            </div>
+          )}
           
           {!showQR ? (
             <>
@@ -216,13 +227,16 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">{t('amount', language)} (₹)</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  {t('amount', language)} (₹){source === "imdaad" ? " *" : ""}
+                </label>
                 <Input
                   data-testid="donation-amount-input"
                   type="number"
                   value={donationForm.amount}
                   onChange={(e) => setDonationForm({...donationForm, amount: e.target.value})}
-                  placeholder="10"
+                  placeholder={source === "imdaad" ? t('enterAmount', language) : "10"}
+                  required={source === "imdaad"}
                 />
               </div>
               

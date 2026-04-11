@@ -281,7 +281,15 @@ export const translations = {
     utrNumberLabel: 'UTR Number',
     submittedOn: 'Submitted On',
     noDonationsYet: 'No donation records yet',
-    deleteDonation: 'Delete'
+    deleteDonation: 'Delete',
+    
+    // Imdaad (Support Masjid)
+    imdaad: 'Imdaad',
+    imdaadDescription: 'Support our masjid with your generous contribution',
+    imdaadDisclaimer: 'Your donation will support masjid maintenance, community programs, and charitable activities.',
+    imdaadSource: 'Imdaad (Support Masjid)',
+    websiteMaintenanceSource: '₹10 Website Maintenance',
+    enterAmount: 'Enter donation amount'
   },
   ur: {
     // Navbar
@@ -565,7 +573,15 @@ export const translations = {
     utrNumberLabel: 'UTR نمبر',
     submittedOn: 'جمع کرایا گیا',
     noDonationsYet: 'ابھی تک کوئی عطیات نہیں',
-    deleteDonation: 'حذف کریں'
+    deleteDonation: 'حذف کریں',
+    
+    // Imdaad (Support Masjid)
+    imdaad: 'امداد',
+    imdaadDescription: 'اپنے فراخدلانہ تعاون سے ہماری مسجد کی مدد کریں',
+    imdaadDisclaimer: 'آپ کا عطیہ مسجد کی دیکھ بھال، کمیونٹی پروگراموں اور خیراتی سرگرمیوں میں مدد کرے گا۔',
+    imdaadSource: 'امداد (مسجد کی مدد)',
+    websiteMaintenanceSource: '₹10 ویب سائٹ مینٹیننس',
+    enterAmount: 'عطیے کی رقم درج کریں'
   },
   hi: {
     // Navbar
@@ -849,7 +865,15 @@ export const translations = {
     utrNumberLabel: 'UTR नंबर',
     submittedOn: 'जमा किया गया',
     noDonationsYet: 'अभी तक कोई दान नहीं',
-    deleteDonation: 'हटाएं'
+    deleteDonation: 'हटाएं',
+    
+    // Imdaad (Support Masjid)
+    imdaad: 'इमदाद',
+    imdaadDescription: 'अपने उदार योगदान से हमारी मस्जिद का समर्थन करें',
+    imdaadDisclaimer: 'आपका दान मस्जिद रखरखाव, सामुदायिक कार्यक्रमों और धर्मार्थ गतिविधियों का समर्थन करेगा।',
+    imdaadSource: 'इमदाद (मस्जिद समर्थन)',
+    websiteMaintenanceSource: '₹10 वेबसाइट रखरखाव',
+    enterAmount: 'दान राशि दर्ज करें'
   }
 };
 

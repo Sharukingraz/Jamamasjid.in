@@ -45,6 +45,8 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
 7. **UPI Donation Modal** - Admin-configurable UPI ID and QR code for ₹10 donations
    - **Donation Details Form** - After QR scan, users submit Name, Phone, Address, Amount, UTR number
    - **Admin Donation Records Tab** - View all donations with Accept/Reject/Pending status management
+   - **Source Tracking** - Admin can see if donation came from "Imdaad (Support Masjid)" or "₹10 Website Maintenance"
+8. **Imdaad Donation** - Homepage "Support Our Masjid" section with flexible donation amount
 8. **Mobile Menu** - Quran Class, Halaqah, Meeting Room, WhatsApp links
 9. **Masjid Gallery** - Public gallery page + Admin upload interface
 10. **Committee/Youth Group** - 21-member management with rank, phone, experience

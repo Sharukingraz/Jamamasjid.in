@@ -182,6 +182,7 @@ class Donation(BaseModel):
     address: str
     amount: str
     utr_number: str
+    source: str = "website_maintenance"  # website_maintenance or imdaad
     status: str = "pending"  # pending, accepted, rejected
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -191,6 +192,7 @@ class DonationCreate(BaseModel):
     address: str
     amount: str
     utr_number: str
+    source: str = "website_maintenance"
 
 class DonationStatusUpdate(BaseModel):
     status: str  # pending, accepted, rejected
