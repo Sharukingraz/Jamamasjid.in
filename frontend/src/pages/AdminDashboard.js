@@ -82,6 +82,9 @@ const AdminDashboard = () => {
   // Salah Progress state
   const [salahProgress, setSalahProgress] = useState([]);
 
+  // Donations state
+  const [donations, setDonations] = useState([]);
+
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
@@ -98,6 +101,7 @@ const AdminDashboard = () => {
     fetchUrgentMessage();
     fetchUPISettings();
     fetchSalahProgress();
+    fetchDonations();
   }, []);
 
   const getAuthHeaders = () => {
@@ -543,6 +547,42 @@ const AdminDashboard = () => {
     }
   };
 
+  // Donation functions
+  const fetchDonations = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/donations`, getAuthHeaders());
+      setDonations(response.data);
+    } catch (error) {
+      console.error('Error fetching donations:', error);
+    }
+  };
+
+  const updateDonationStatus = async (donationId, newStatus) => {
+    try {
+      await axios.put(`${API}/admin/donations/${donationId}/status`, 
+        { status: newStatus }, 
+        getAuthHeaders()
+      );
+      toast.success(t('statusUpdated', language));
+      fetchDonations();
+    } catch (error) {
+      console.error('Error updating donation status:', error);
+      toast.error('Failed to update status');
+    }
+  };
+
+  const deleteDonation = async (donationId) => {
+    if (!window.confirm('Are you sure you want to delete this donation record?')) return;
+    try {
+      await axios.delete(`${API}/admin/donations/${donationId}`, getAuthHeaders());
+      toast.success('Donation record deleted');
+      fetchDonations();
+    } catch (error) {
+      console.error('Error deleting donation:', error);
+      toast.error('Failed to delete donation');
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin/login');
@@ -578,6 +618,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="committee" className="flex-shrink-0">{t('committeeYouthGroup', language)}</TabsTrigger>
             <TabsTrigger value="imam" className="flex-shrink-0">{t('imam', language)}</TabsTrigger>
             <TabsTrigger value="registrations" className="flex-shrink-0">{t('registrations', language)}</TabsTrigger>
+            <TabsTrigger value="donations" className="flex-shrink-0">{t('donationRecords', language)}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="urgent-message">
@@ -1580,6 +1621,117 @@ const AdminDashboard = () => {
                               disabled={reg.status === 'rejected'}
                             >
                               {t('rejected', language)}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="donations">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <IndianRupee className="w-5 h-5 text-emerald-700" />
+                  {t('donationRecords', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-slate-600">{t('manageDonations', language)}</p>
+                
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-200 text-center">
+                    <p className="text-2xl font-bold text-emerald-800">{donations.length}</p>
+                    <p className="text-sm text-emerald-600">{t('totalDonations', language)}</p>
+                  </div>
+                  <div className="bg-green-50 p-4 rounded-lg border border-green-200 text-center">
+                    <p className="text-2xl font-bold text-green-800">{donations.filter(d => d.status === 'accepted').length}</p>
+                    <p className="text-sm text-green-600">{t('accepted', language)}</p>
+                  </div>
+                  <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200 text-center">
+                    <p className="text-2xl font-bold text-yellow-800">{donations.filter(d => d.status === 'pending').length}</p>
+                    <p className="text-sm text-yellow-600">{t('pending', language)}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  {donations.length === 0 ? (
+                    <div className="text-center py-8 text-slate-500">
+                      <IndianRupee className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                      <p>{t('noDonationsYet', language)}</p>
+                    </div>
+                  ) : (
+                    donations.map((donation) => (
+                      <div 
+                        key={donation.id} 
+                        data-testid={`donation-record-${donation.id}`}
+                        className="border border-slate-200 rounded-lg p-4 bg-white shadow-sm"
+                      >
+                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                              <p className="text-xs text-slate-500">{t('donorName', language)}</p>
+                              <p className="font-semibold text-slate-800">{donation.name}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-slate-500">{t('donorPhone', language)}</p>
+                              <p className="text-slate-700">{donation.phone}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-slate-500">{t('donorAddress', language)}</p>
+                              <p className="text-slate-700">{donation.address || '-'}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-slate-500">{t('donationAmountLabel', language)}</p>
+                              <p className="font-semibold text-emerald-700">₹{donation.amount}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-slate-500">{t('utrNumberLabel', language)}</p>
+                              <p className="font-mono text-sm text-slate-800">{donation.utr_number}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-slate-500">{t('submittedOn', language)}</p>
+                              <p className="text-sm text-slate-600">
+                                {new Date(donation.created_at).toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                          
+                          <div className="flex flex-col gap-2 min-w-[140px]">
+                            <span className={`px-3 py-1 rounded-full text-xs font-medium border text-center ${getStatusBadgeColor(donation.status)}`}>
+                              {t(donation.status, language)}
+                            </span>
+                            <Button
+                              data-testid={`accept-donation-${donation.id}`}
+                              size="sm"
+                              onClick={() => updateDonationStatus(donation.id, 'accepted')}
+                              className="bg-green-600 hover:bg-green-700 text-white text-xs"
+                              disabled={donation.status === 'accepted'}
+                            >
+                              {t('accepted', language)}
+                            </Button>
+                            <Button
+                              data-testid={`reject-donation-${donation.id}`}
+                              size="sm"
+                              onClick={() => updateDonationStatus(donation.id, 'rejected')}
+                              className="bg-red-600 hover:bg-red-700 text-white text-xs"
+                              disabled={donation.status === 'rejected'}
+                            >
+                              {t('rejected', language)}
+                            </Button>
+                            <Button
+                              data-testid={`delete-donation-${donation.id}`}
+                              size="sm"
+                              variant="outline"
+                              onClick={() => deleteDonation(donation.id)}
+                              className="text-red-600 border-red-300 hover:bg-red-50 text-xs"
+                            >
+                              <Trash2 className="w-3 h-3 mr-1" />
+                              {t('deleteDonation', language)}
                             </Button>
                           </div>
                         </div>

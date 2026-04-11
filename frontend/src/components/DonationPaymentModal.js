@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { IndianRupee, QrCode, Smartphone } from "lucide-react";
+import { IndianRupee, QrCode, CheckCircle, Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
+import { toast } from "sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -17,11 +19,30 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
     qr_code_image: ""
   });
   const [showQR, setShowQR] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [donationForm, setDonationForm] = useState({
+    name: "",
+    phone: "",
+    address: "",
+    amount: "10",
+    utr_number: ""
+  });
 
   useEffect(() => {
     if (isOpen) {
       fetchUPISettings();
       setShowQR(false);
+      setShowForm(false);
+      setSubmitted(false);
+      setDonationForm({
+        name: "",
+        phone: "",
+        address: "",
+        amount: "10",
+        utr_number: ""
+      });
     }
   }, [isOpen]);
 
@@ -44,9 +65,34 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
     setShowQR(true);
   };
 
+  const handlePaidClick = () => {
+    setShowForm(true);
+  };
+
+  const handleSubmitDonation = async (e) => {
+    e.preventDefault();
+    
+    if (!donationForm.name || !donationForm.phone || !donationForm.utr_number) {
+      toast.error(t('fillRequiredFields', language));
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await axios.post(`${API}/donations`, donationForm);
+      setSubmitted(true);
+      toast.success(t('donationSubmitted', language));
+    } catch (error) {
+      console.error('Error submitting donation:', error);
+      toast.error(t('donationSubmitError', language));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md" data-testid="donation-payment-modal">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto" data-testid="donation-payment-modal">
         <DialogHeader>
           <div className="mx-auto w-16 h-16 bg-emerald-600 rounded-full flex items-center justify-center mb-4">
             <IndianRupee className="w-8 h-8 text-white" />
@@ -95,7 +141,7 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
                 <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Paytm_Logo_%28standalone%29.svg/120px-Paytm_Logo_%28standalone%29.svg.png" alt="Paytm" className="h-6" />
               </div>
             </>
-          ) : (
+          ) : !showForm ? (
             <>
               <div className="bg-white p-4 rounded-xl border-2 border-emerald-200 text-center">
                 <p className="text-sm font-medium text-slate-700 mb-3">{t('scanQRCode', language)}</p>
@@ -118,6 +164,14 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
               </div>
               
               <Button
+                data-testid="i-have-paid-button"
+                onClick={handlePaidClick}
+                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-4"
+              >
+                {t('iHavePaid', language)}
+              </Button>
+              
+              <Button
                 onClick={() => setShowQR(false)}
                 variant="outline"
                 className="w-full py-4"
@@ -125,6 +179,102 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
                 {t('goBack', language)}
               </Button>
             </>
+          ) : !submitted ? (
+            <form onSubmit={handleSubmitDonation} className="space-y-4">
+              <p className="text-sm text-slate-600 text-center mb-4">{t('enterPaymentDetails', language)}</p>
+              
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('name', language)} *</label>
+                <Input
+                  data-testid="donation-name-input"
+                  value={donationForm.name}
+                  onChange={(e) => setDonationForm({...donationForm, name: e.target.value})}
+                  placeholder={t('enterYourName', language)}
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('phoneNumber', language)} *</label>
+                <Input
+                  data-testid="donation-phone-input"
+                  value={donationForm.phone}
+                  onChange={(e) => setDonationForm({...donationForm, phone: e.target.value})}
+                  placeholder={t('enterPhoneNumber', language)}
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('address', language)}</label>
+                <Input
+                  data-testid="donation-address-input"
+                  value={donationForm.address}
+                  onChange={(e) => setDonationForm({...donationForm, address: e.target.value})}
+                  placeholder={t('enterAddress', language)}
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('amount', language)} (₹)</label>
+                <Input
+                  data-testid="donation-amount-input"
+                  type="number"
+                  value={donationForm.amount}
+                  onChange={(e) => setDonationForm({...donationForm, amount: e.target.value})}
+                  placeholder="10"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('utrNumber', language)} *</label>
+                <Input
+                  data-testid="donation-utr-input"
+                  value={donationForm.utr_number}
+                  onChange={(e) => setDonationForm({...donationForm, utr_number: e.target.value})}
+                  placeholder={t('enterUTRNumber', language)}
+                  required
+                />
+                <p className="text-xs text-slate-500 mt-1">{t('utrHelp', language)}</p>
+              </div>
+              
+              <Button
+                data-testid="submit-donation-button"
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-4"
+              >
+                {submitting ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t('submitting', language)}</>
+                ) : (
+                  t('submitDonation', language)
+                )}
+              </Button>
+              
+              <Button
+                type="button"
+                onClick={() => setShowForm(false)}
+                variant="outline"
+                className="w-full py-4"
+              >
+                {t('goBack', language)}
+              </Button>
+            </form>
+          ) : (
+            <div className="text-center py-6">
+              <div className="mx-auto w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mb-4">
+                <CheckCircle className="w-10 h-10 text-emerald-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-emerald-900 mb-2">{t('thankYouDonation', language)}</h3>
+              <p className="text-slate-600 mb-4">{t('donationReceivedMessage', language)}</p>
+              <Button
+                data-testid="close-donation-modal"
+                onClick={onClose}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white"
+              >
+                {t('close', language)}
+              </Button>
+            </div>
           )}
         </div>
       </DialogContent>

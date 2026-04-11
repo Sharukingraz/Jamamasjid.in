@@ -882,6 +882,51 @@ async def update_salah_progress(progress_update: SalahProgressUpdate, request: R
     )
     return updated
 
+# Donation endpoints
+@api_router.post("/donations", response_model=Donation)
+async def create_donation(donation: DonationCreate):
+    """Submit a new donation record"""
+    new_donation = Donation(**donation.model_dump())
+    doc = new_donation.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.donations.insert_one(doc)
+    return new_donation
+
+@api_router.get("/admin/donations")
+async def get_all_donations(username: str = Depends(verify_token)):
+    """Admin: Get all donation records"""
+    donations = await db.donations.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    for item in donations:
+        if isinstance(item.get('created_at'), str):
+            item['created_at'] = datetime.fromisoformat(item['created_at'])
+    
+    return donations
+
+@api_router.put("/admin/donations/{donation_id}/status")
+async def update_donation_status(donation_id: str, status_update: DonationStatusUpdate, username: str = Depends(verify_token)):
+    """Admin: Update donation status (pending, accepted, rejected)"""
+    if status_update.status not in ["pending", "accepted", "rejected"]:
+        raise HTTPException(status_code=400, detail="Invalid status. Must be 'pending', 'accepted', or 'rejected'")
+    
+    result = await db.donations.update_one(
+        {"id": donation_id},
+        {"$set": {"status": status_update.status}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Donation not found")
+    
+    return {"message": "Donation status updated successfully"}
+
+@api_router.delete("/admin/donations/{donation_id}")
+async def delete_donation(donation_id: str, username: str = Depends(verify_token)):
+    """Admin: Delete a donation record"""
+    result = await db.donations.delete_one({"id": donation_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Donation not found")
+    return {"message": "Donation deleted successfully"}
+
 # Admin endpoint to view all user progress
 @api_router.get("/admin/salah-progress")
 async def get_all_salah_progress(username: str = Depends(verify_token)):

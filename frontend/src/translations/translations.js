@@ -249,7 +249,38 @@ export const translations = {
     scanQRCode: 'Scan this QR Code to pay',
     scanWithAnyUPI: 'Scan with PhonePe, Google Pay, Paytm or any UPI app',
     qrCodeNotConfigured: 'QR code not configured. Please contact admin.',
-    goBack: 'Go Back'
+    goBack: 'Go Back',
+    
+    // Donation Form
+    iHavePaid: 'I Have Paid',
+    enterPaymentDetails: 'Please enter your payment details for verification',
+    enterYourName: 'Enter your name',
+    address: 'Address',
+    enterAddress: 'Enter your address',
+    amount: 'Amount',
+    utrNumber: 'UTR/Transaction Number',
+    enterUTRNumber: 'Enter UTR/Transaction number',
+    utrHelp: 'You can find UTR number in your payment app transaction history',
+    submitDonation: 'Submit Donation',
+    thankYouDonation: 'Thank You!',
+    donationReceivedMessage: 'Your donation details have been submitted. Admin will verify and update the status.',
+    close: 'Close',
+    fillRequiredFields: 'Please fill all required fields',
+    donationSubmitted: 'Donation details submitted successfully!',
+    donationSubmitError: 'Failed to submit donation details. Please try again.',
+    
+    // Admin Donations
+    donationRecords: 'Donation Records',
+    manageDonations: 'Manage donation submissions and verify payments',
+    totalDonations: 'Total Donations',
+    donorName: 'Donor Name',
+    donorPhone: 'Phone',
+    donorAddress: 'Address',
+    donationAmountLabel: 'Amount',
+    utrNumberLabel: 'UTR Number',
+    submittedOn: 'Submitted On',
+    noDonationsYet: 'No donation records yet',
+    deleteDonation: 'Delete'
   },
   ur: {
     // Navbar
@@ -501,7 +532,38 @@ export const translations = {
     scanQRCode: 'ادائیگی کے لیے یہ QR کوڈ اسکین کریں',
     scanWithAnyUPI: 'PhonePe، Google Pay، Paytm یا کسی بھی UPI ایپ سے اسکین کریں',
     qrCodeNotConfigured: 'QR کوڈ کنفیگر نہیں ہے۔ براہ کرم ایڈمن سے رابطہ کریں۔',
-    goBack: 'واپس جائیں'
+    goBack: 'واپس جائیں',
+    
+    // Donation Form
+    iHavePaid: 'میں نے ادائیگی کر دی',
+    enterPaymentDetails: 'تصدیق کے لیے اپنی ادائیگی کی تفصیلات درج کریں',
+    enterYourName: 'اپنا نام درج کریں',
+    address: 'پتہ',
+    enterAddress: 'اپنا پتہ درج کریں',
+    amount: 'رقم',
+    utrNumber: 'UTR/ٹرانزیکشن نمبر',
+    enterUTRNumber: 'UTR/ٹرانزیکشن نمبر درج کریں',
+    utrHelp: 'آپ UTR نمبر اپنی ادائیگی ایپ کی ٹرانزیکشن ہسٹری میں پا سکتے ہیں',
+    submitDonation: 'عطیہ جمع کرائیں',
+    thankYouDonation: 'شکریہ!',
+    donationReceivedMessage: 'آپ کے عطیے کی تفصیلات جمع کر دی گئی ہیں۔ ایڈمن تصدیق کر کے حیثیت اپ ڈیٹ کرے گا۔',
+    close: 'بند کریں',
+    fillRequiredFields: 'براہ کرم تمام ضروری فیلڈز بھریں',
+    donationSubmitted: 'عطیے کی تفصیلات کامیابی سے جمع ہو گئیں!',
+    donationSubmitError: 'عطیے کی تفصیلات جمع کرنے میں ناکامی۔ براہ کرم دوبارہ کوشش کریں۔',
+    
+    // Admin Donations
+    donationRecords: 'عطیات کے ریکارڈ',
+    manageDonations: 'عطیات کی درخواستوں کا انتظام اور ادائیگیوں کی تصدیق کریں',
+    totalDonations: 'کل عطیات',
+    donorName: 'عطیہ دہندہ کا نام',
+    donorPhone: 'فون',
+    donorAddress: 'پتہ',
+    donationAmountLabel: 'رقم',
+    utrNumberLabel: 'UTR نمبر',
+    submittedOn: 'جمع کرایا گیا',
+    noDonationsYet: 'ابھی تک کوئی عطیات نہیں',
+    deleteDonation: 'حذف کریں'
   },
   hi: {
     // Navbar
@@ -745,7 +807,46 @@ export const translations = {
     updateUPISettings: 'UPI सेटिंग्स अपडेट करें',
     currentUPIId: 'वर्तमान UPI ID',
     upiSettingsUpdated: 'UPI सेटिंग्स सफलतापूर्वक अपडेट की गईं!',
-    upiNotConfigured: 'UPI भुगतान कॉन्फ़िगर नहीं है। कृपया एडमिन से संपर्क करें।'
+    upiNotConfigured: 'UPI भुगतान कॉन्फ़िगर नहीं है। कृपया एडमिन से संपर्क करें।',
+    qrCodeImage: 'QR कोड छवि',
+    qrCodeHelp: 'अपना UPI QR कोड अपलोड करें (अधिकतम 2MB)',
+    qrCodePreview: 'QR कोड पूर्वावलोकन',
+    noQRCode: 'कोई QR कोड अपलोड नहीं',
+    scanQRCode: 'भुगतान के लिए यह QR कोड स्कैन करें',
+    scanWithAnyUPI: 'PhonePe, Google Pay, Paytm या किसी भी UPI ऐप से स्कैन करें',
+    qrCodeNotConfigured: 'QR कोड कॉन्फ़िगर नहीं है। कृपया एडमिन से संपर्क करें।',
+    goBack: 'वापस जाएं',
+    
+    // Donation Form
+    iHavePaid: 'मैंने भुगतान कर दिया',
+    enterPaymentDetails: 'सत्यापन के लिए अपने भुगतान विवरण दर्ज करें',
+    enterYourName: 'अपना नाम दर्ज करें',
+    address: 'पता',
+    enterAddress: 'अपना पता दर्ज करें',
+    amount: 'राशि',
+    utrNumber: 'UTR/लेनदेन संख्या',
+    enterUTRNumber: 'UTR/लेनदेन संख्या दर्ज करें',
+    utrHelp: 'आप UTR नंबर अपने भुगतान ऐप के लेनदेन इतिहास में पा सकते हैं',
+    submitDonation: 'दान जमा करें',
+    thankYouDonation: 'धन्यवाद!',
+    donationReceivedMessage: 'आपके दान का विवरण जमा कर दिया गया है। एडमिन सत्यापित करके स्थिति अपडेट करेगा।',
+    close: 'बंद करें',
+    fillRequiredFields: 'कृपया सभी आवश्यक फ़ील्ड भरें',
+    donationSubmitted: 'दान विवरण सफलतापूर्वक जमा!',
+    donationSubmitError: 'दान विवरण जमा करने में विफल। कृपया पुनः प्रयास करें।',
+    
+    // Admin Donations
+    donationRecords: 'दान रिकॉर्ड',
+    manageDonations: 'दान अनुरोधों का प्रबंधन और भुगतान सत्यापित करें',
+    totalDonations: 'कुल दान',
+    donorName: 'दाता का नाम',
+    donorPhone: 'फ़ोन',
+    donorAddress: 'पता',
+    donationAmountLabel: 'राशि',
+    utrNumberLabel: 'UTR नंबर',
+    submittedOn: 'जमा किया गया',
+    noDonationsYet: 'अभी तक कोई दान नहीं',
+    deleteDonation: 'हटाएं'
   }
 };
 
