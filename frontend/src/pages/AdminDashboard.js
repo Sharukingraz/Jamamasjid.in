@@ -74,8 +74,10 @@ const AdminDashboard = () => {
   // UPI Settings state
   const [upiSettings, setUpiSettings] = useState({
     upi_id: "",
-    merchant_name: "Khorad Masjid Website"
+    merchant_name: "Khorad Masjid Website",
+    qr_code_image: ""
   });
+  const [qrCodePreview, setQrCodePreview] = useState("");
 
   // Salah Progress state
   const [salahProgress, setSalahProgress] = useState([]);
@@ -441,15 +443,39 @@ const AdminDashboard = () => {
       const response = await axios.get(`${API}/upi-settings`);
       if (response.data) {
         setUpiSettings(response.data);
+        setQrCodePreview(response.data.qr_code_image || "");
       }
     } catch (error) {
       console.error('Error fetching UPI settings:', error);
     }
   };
 
+  const handleQRCodeUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size should be less than 2MB');
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setQrCodePreview(reader.result);
+      setUpiSettings({...upiSettings, qr_code_image: reader.result});
+      toast.success('QR code uploaded successfully!');
+    };
+    reader.readAsDataURL(file);
+  };
+
   const updateUPISettings = async () => {
-    if (!upiSettings.upi_id) {
-      toast.error('Please enter UPI ID');
+    if (!upiSettings.qr_code_image) {
+      toast.error('Please upload QR code image');
       return;
     }
 
@@ -626,45 +652,77 @@ const AdminDashboard = () => {
               <CardContent className="space-y-4">
                 <p className="text-sm text-slate-600">{t('upiSettingsDescription', language)}</p>
                 
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">{t('upiId', language)} *</label>
-                  <Input
-                    data-testid="upi-id-input"
-                    type="text"
-                    value={upiSettings.upi_id}
-                    onChange={(e) => setUpiSettings({...upiSettings, upi_id: e.target.value})}
-                    placeholder="yourname@paytm, yourname@ybl, etc."
-                    className="bg-slate-50"
-                  />
-                  <p className="text-xs text-slate-500">{t('upiIdHelp', language)}</p>
-                </div>
-                
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">{t('merchantName', language)}</label>
-                  <Input
-                    data-testid="merchant-name-input"
-                    type="text"
-                    value={upiSettings.merchant_name}
-                    onChange={(e) => setUpiSettings({...upiSettings, merchant_name: e.target.value})}
-                    placeholder="Khorad Masjid Website"
-                    className="bg-slate-50"
-                  />
-                </div>
-                
-                <Button
-                  data-testid="update-upi-settings-button"
-                  onClick={updateUPISettings}
-                  className="bg-emerald-700 hover:bg-emerald-800"
-                >
-                  {t('updateUPISettings', language)}
-                </Button>
-                
-                {upiSettings.upi_id && (
-                  <div className="mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
-                    <p className="text-sm text-emerald-800 font-medium">{t('currentUPIId', language)}:</p>
-                    <p className="text-emerald-700 mt-1 font-mono">{upiSettings.upi_id}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('qrCodeImage', language)} *</label>
+                      <Input
+                        data-testid="qr-code-upload-input"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleQRCodeUpload}
+                        className="bg-slate-50"
+                      />
+                      <p className="text-xs text-slate-500">{t('qrCodeHelp', language)}</p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('upiId', language)} ({t('optional', language)})</label>
+                      <Input
+                        data-testid="upi-id-input"
+                        type="text"
+                        value={upiSettings.upi_id}
+                        onChange={(e) => setUpiSettings({...upiSettings, upi_id: e.target.value})}
+                        placeholder="yourname@paytm, yourname@ybl, etc."
+                        className="bg-slate-50"
+                      />
+                      <p className="text-xs text-slate-500">{t('upiIdHelp', language)}</p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t('merchantName', language)}</label>
+                      <Input
+                        data-testid="merchant-name-input"
+                        type="text"
+                        value={upiSettings.merchant_name}
+                        onChange={(e) => setUpiSettings({...upiSettings, merchant_name: e.target.value})}
+                        placeholder="Khorad Masjid Website"
+                        className="bg-slate-50"
+                      />
+                    </div>
+                    
+                    <Button
+                      data-testid="update-upi-settings-button"
+                      onClick={updateUPISettings}
+                      className="w-full bg-emerald-700 hover:bg-emerald-800"
+                    >
+                      {t('updateUPISettings', language)}
+                    </Button>
                   </div>
-                )}
+                  
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('qrCodePreview', language)}</label>
+                    <div className="aspect-square w-full max-w-[300px] bg-slate-100 rounded-xl overflow-hidden border-2 border-slate-200 flex items-center justify-center">
+                      {qrCodePreview ? (
+                        <img
+                          src={qrCodePreview}
+                          alt="QR Code Preview"
+                          className="w-full h-full object-contain p-4"
+                        />
+                      ) : (
+                        <div className="text-center text-slate-400 p-8">
+                          <IndianRupee className="w-16 h-16 mx-auto mb-2 opacity-30" />
+                          <p className="text-sm">{t('noQRCode', language)}</p>
+                        </div>
+                      )}
+                    </div>
+                    {upiSettings.upi_id && (
+                      <p className="text-sm text-center text-slate-600 mt-2">
+                        UPI ID: <span className="font-mono font-semibold">{upiSettings.upi_id}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

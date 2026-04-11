@@ -241,7 +241,15 @@ export const translations = {
     updateUPISettings: 'Update UPI Settings',
     currentUPIId: 'Current UPI ID',
     upiSettingsUpdated: 'UPI settings updated successfully!',
-    upiNotConfigured: 'UPI payment not configured. Please contact admin.'
+    upiNotConfigured: 'UPI payment not configured. Please contact admin.',
+    qrCodeImage: 'QR Code Image',
+    qrCodeHelp: 'Upload your UPI QR code image (Max 2MB)',
+    qrCodePreview: 'QR Code Preview',
+    noQRCode: 'No QR code uploaded',
+    scanQRCode: 'Scan this QR Code to pay',
+    scanWithAnyUPI: 'Scan with PhonePe, Google Pay, Paytm or any UPI app',
+    qrCodeNotConfigured: 'QR code not configured. Please contact admin.',
+    goBack: 'Go Back'
   },
   ur: {
     // Navbar
@@ -485,7 +493,15 @@ export const translations = {
     updateUPISettings: 'UPI سیٹنگز اپ ڈیٹ کریں',
     currentUPIId: 'موجودہ UPI ID',
     upiSettingsUpdated: 'UPI سیٹنگز کامیابی سے اپ ڈیٹ ہو گئیں!',
-    upiNotConfigured: 'UPI ادائیگی کنفیگر نہیں ہے۔ براہ کرم ایڈمن سے رابطہ کریں۔'
+    upiNotConfigured: 'UPI ادائیگی کنفیگر نہیں ہے۔ براہ کرم ایڈمن سے رابطہ کریں۔',
+    qrCodeImage: 'QR کوڈ تصویر',
+    qrCodeHelp: 'اپنا UPI QR کوڈ اپ لوڈ کریں (زیادہ سے زیادہ 2MB)',
+    qrCodePreview: 'QR کوڈ پیش نظارہ',
+    noQRCode: 'کوئی QR کوڈ اپ لوڈ نہیں',
+    scanQRCode: 'ادائیگی کے لیے یہ QR کوڈ اسکین کریں',
+    scanWithAnyUPI: 'PhonePe، Google Pay، Paytm یا کسی بھی UPI ایپ سے اسکین کریں',
+    qrCodeNotConfigured: 'QR کوڈ کنفیگر نہیں ہے۔ براہ کرم ایڈمن سے رابطہ کریں۔',
+    goBack: 'واپس جائیں'
   },
   hi: {
     // Navbar

@@ -165,11 +165,35 @@ class UPISettings(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     upi_id: str
     merchant_name: str = "Khorad Masjid Website"
+    qr_code_image: Optional[str] = None  # Base64 or URL of QR code image
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class UPISettingsUpdate(BaseModel):
     upi_id: str
     merchant_name: str = "Khorad Masjid Website"
+    qr_code_image: Optional[str] = None  # Base64 or URL of QR code image
+
+# Donation Models
+class Donation(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    address: str
+    amount: str
+    utr_number: str
+    status: str = "pending"  # pending, accepted, rejected
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DonationCreate(BaseModel):
+    name: str
+    phone: str
+    address: str
+    amount: str
+    utr_number: str
+
+class DonationStatusUpdate(BaseModel):
+    status: str  # pending, accepted, rejected
 
 # Google Auth User Models
 class GoogleUser(BaseModel):
