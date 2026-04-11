@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, Request, Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -12,6 +12,7 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import jwt
 import bcrypt
+import httpx
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,6 +26,9 @@ db = client[os.environ['DB_NAME']]
 SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'your-secret-key-change-in-production')
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
+
+# Emergent Auth URL
+EMERGENT_AUTH_URL = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
 
 security = HTTPBearer()
 
@@ -154,6 +158,62 @@ class UrgentMessage(BaseModel):
 class UrgentMessageUpdate(BaseModel):
     message: str
     active: bool = True
+
+# UPI Settings Model
+class UPISettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    upi_id: str
+    merchant_name: str = "Khorad Masjid Website"
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UPISettingsUpdate(BaseModel):
+    upi_id: str
+    merchant_name: str = "Khorad Masjid Website"
+
+# Google Auth User Models
+class GoogleUser(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    user_id: str = Field(default_factory=lambda: f"user_{uuid.uuid4().hex[:12]}")
+    email: str
+    name: str
+    picture: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UserSession(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    user_id: str
+    session_token: str
+    expires_at: datetime
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Salah Challenge Models
+class SalahProgress(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    user_email: str
+    user_name: str
+    day: int
+    date: str
+    fajr: bool = False
+    dhuhr: bool = False
+    asr: bool = False
+    maghrib: bool = False
+    isha: bool = False
+    quran: bool = False
+    taraweeh: bool = False
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SalahProgressUpdate(BaseModel):
+    day: int
+    fajr: Optional[bool] = None
+    dhuhr: Optional[bool] = None
+    asr: Optional[bool] = None
+    maghrib: Optional[bool] = None
+    isha: Optional[bool] = None
+    quran: Optional[bool] = None
+    taraweeh: Optional[bool] = None
 
 class RamzanChallenge(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -583,6 +643,265 @@ async def update_urgent_message(message_data: UrgentMessageUpdate, username: str
     doc['updated_at'] = doc['updated_at'].isoformat()
     await db.urgent_message.insert_one(doc)
     return urgent_msg
+
+# UPI Settings endpoints
+@api_router.get("/upi-settings")
+async def get_upi_settings():
+    settings = await db.upi_settings.find_one({}, {"_id": 0})
+    if not settings:
+        # Return default settings if none exist
+        return {"upi_id": "", "merchant_name": "Khorad Masjid Website"}
+    return settings
+
+@api_router.post("/upi-settings")
+async def update_upi_settings(settings_data: UPISettingsUpdate, username: str = Depends(verify_token)):
+    # Delete existing and replace with new
+    await db.upi_settings.delete_many({})
+    
+    settings = UPISettings(**settings_data.model_dump())
+    doc = settings.model_dump()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.upi_settings.insert_one(doc)
+    return settings
+
+# Google Auth helper function to get current user from cookie or header
+async def get_current_user(request: Request) -> Optional[GoogleUser]:
+    # Try to get session token from cookie first
+    session_token = request.cookies.get("session_token")
+    
+    # Fallback to Authorization header
+    if not session_token:
+        auth_header = request.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            session_token = auth_header.split(" ")[1]
+    
+    if not session_token:
+        return None
+    
+    # Find session in database
+    session = await db.user_sessions.find_one({"session_token": session_token}, {"_id": 0})
+    if not session:
+        return None
+    
+    # Check expiry
+    expires_at = session.get("expires_at")
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < datetime.now(timezone.utc):
+        return None
+    
+    # Get user
+    user = await db.google_users.find_one({"user_id": session["user_id"]}, {"_id": 0})
+    if not user:
+        return None
+    
+    return GoogleUser(**user)
+
+# Google Auth endpoints
+@api_router.post("/auth/session")
+async def process_session(request: Request, response: Response):
+    """Exchange session_id for session_token"""
+    body = await request.json()
+    session_id = body.get("session_id")
+    
+    if not session_id:
+        raise HTTPException(status_code=400, detail="session_id required")
+    
+    # Call Emergent Auth to get user data
+    async with httpx.AsyncClient() as client:
+        auth_response = await client.get(
+            EMERGENT_AUTH_URL,
+            headers={"X-Session-ID": session_id}
+        )
+        
+        if auth_response.status_code != 200:
+            raise HTTPException(status_code=401, detail="Invalid session")
+        
+        auth_data = auth_response.json()
+    
+    email = auth_data.get("email")
+    name = auth_data.get("name")
+    picture = auth_data.get("picture")
+    session_token = auth_data.get("session_token")
+    
+    # Check if user exists
+    existing_user = await db.google_users.find_one({"email": email}, {"_id": 0})
+    
+    if existing_user:
+        user_id = existing_user["user_id"]
+        # Update user data
+        await db.google_users.update_one(
+            {"email": email},
+            {"$set": {"name": name, "picture": picture}}
+        )
+    else:
+        # Create new user
+        user_id = f"user_{uuid.uuid4().hex[:12]}"
+        new_user = {
+            "user_id": user_id,
+            "email": email,
+            "name": name,
+            "picture": picture,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.google_users.insert_one(new_user)
+    
+    # Store session
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    session_doc = {
+        "user_id": user_id,
+        "session_token": session_token,
+        "expires_at": expires_at.isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Delete old sessions for this user
+    await db.user_sessions.delete_many({"user_id": user_id})
+    await db.user_sessions.insert_one(session_doc)
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=7 * 24 * 60 * 60  # 7 days
+    )
+    
+    user = await db.google_users.find_one({"user_id": user_id}, {"_id": 0})
+    return user
+
+@api_router.get("/auth/me")
+async def get_me(request: Request):
+    """Get current authenticated user"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user.model_dump()
+
+@api_router.post("/auth/logout")
+async def logout(request: Request, response: Response):
+    """Logout user"""
+    session_token = request.cookies.get("session_token")
+    if session_token:
+        await db.user_sessions.delete_many({"session_token": session_token})
+    
+    response.delete_cookie(key="session_token", path="/", secure=True, samesite="none")
+    return {"message": "Logged out successfully"}
+
+# Salah Progress endpoints
+@api_router.get("/salah-progress")
+async def get_salah_progress(request: Request):
+    """Get salah progress for current user"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    progress = await db.salah_progress.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).sort("day", 1).to_list(30)
+    
+    return progress
+
+@api_router.post("/salah-progress")
+async def update_salah_progress(progress_update: SalahProgressUpdate, request: Request):
+    """Update salah progress for current user"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Check if entry exists for this day
+    existing = await db.salah_progress.find_one(
+        {"user_id": user.user_id, "day": progress_update.day},
+        {"_id": 0}
+    )
+    
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    if existing:
+        # Update existing entry
+        update_data = {k: v for k, v in progress_update.model_dump().items() if v is not None and k != "day"}
+        update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+        
+        await db.salah_progress.update_one(
+            {"user_id": user.user_id, "day": progress_update.day},
+            {"$set": update_data}
+        )
+    else:
+        # Create new entry
+        new_progress = {
+            "id": str(uuid.uuid4()),
+            "user_id": user.user_id,
+            "user_email": user.email,
+            "user_name": user.name,
+            "day": progress_update.day,
+            "date": today,
+            "fajr": progress_update.fajr or False,
+            "dhuhr": progress_update.dhuhr or False,
+            "asr": progress_update.asr or False,
+            "maghrib": progress_update.maghrib or False,
+            "isha": progress_update.isha or False,
+            "quran": progress_update.quran or False,
+            "taraweeh": progress_update.taraweeh or False,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.salah_progress.insert_one(new_progress)
+    
+    updated = await db.salah_progress.find_one(
+        {"user_id": user.user_id, "day": progress_update.day},
+        {"_id": 0}
+    )
+    return updated
+
+# Admin endpoint to view all user progress
+@api_router.get("/admin/salah-progress")
+async def get_all_salah_progress(username: str = Depends(verify_token)):
+    """Admin: Get all users' salah progress"""
+    # Get all users with their progress
+    users = await db.google_users.find({}, {"_id": 0}).to_list(1000)
+    
+    result = []
+    for user in users:
+        progress = await db.salah_progress.find(
+            {"user_id": user["user_id"]},
+            {"_id": 0}
+        ).sort("day", 1).to_list(30)
+        
+        # Calculate totals
+        total_prayers = 0
+        total_quran = 0
+        total_taraweeh = 0
+        
+        for p in progress:
+            prayers_today = sum([
+                1 if p.get("fajr") else 0,
+                1 if p.get("dhuhr") else 0,
+                1 if p.get("asr") else 0,
+                1 if p.get("maghrib") else 0,
+                1 if p.get("isha") else 0
+            ])
+            total_prayers += prayers_today
+            total_quran += 1 if p.get("quran") else 0
+            total_taraweeh += 1 if p.get("taraweeh") else 0
+        
+        result.append({
+            "user_id": user["user_id"],
+            "email": user["email"],
+            "name": user["name"],
+            "picture": user.get("picture"),
+            "total_prayers": total_prayers,
+            "total_quran": total_quran,
+            "total_taraweeh": total_taraweeh,
+            "days_tracked": len(progress),
+            "progress": progress
+        })
+    
+    return result
 
 # Include the router in the main app
 app.include_router(api_router)

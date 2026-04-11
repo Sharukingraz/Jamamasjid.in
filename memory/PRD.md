@@ -7,38 +7,47 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
 1. Multilingual support (English, Urdu, Hindi)
 2. Prayer times display with live countdown
 3. Hero slider with admin-controlled images
-4. 30-day Ramzan Challenge tracker
+4. 30-day Salah Challenge tracker with Google login
 5. Salah Commitment Registration
-6. UPI Donation modal for website maintenance
+6. UPI Donation modal with admin-configurable UPI ID
 7. Mobile-friendly menu with community resources
 8. Masjid Gallery with admin uploads
 9. Committee/Youth Group page (21 members)
 10. Imam page with photo and contact
+11. Urgent Message banner (scrolling marquee)
+12. Google OAuth login for Salah tracking
 
 ## User Personas
-- **Community Members**: View prayer times, register for Salah commitment, track Ramzan challenge
-- **Admin**: Manage prayer times, slider images, gallery, committee members, imam info, registrations
+- **Community Members**: View prayer times, register for Salah commitment, track Salah challenge with Google login
+- **Admin**: Manage all content, view user Salah progress, configure UPI settings
 
 ## Architecture
 - **Frontend**: React + Tailwind CSS + Shadcn UI
 - **Backend**: FastAPI + MongoDB
 - **i18n**: Custom Context API with translations for EN/UR/HI
+- **Auth**: Emergent Google OAuth for user tracking
 
-## What's Been Implemented (as of April 4, 2026)
+## What's Been Implemented (as of April 11, 2026)
 
 ### ✅ Completed Features
 1. **Admin Authentication** - JWT-based login (admin/admin123)
 2. **Prayer Times** - 12-hour format display with live countdown clock
 3. **Hero Slider** - Admin can upload via URL or file upload
 4. **Multilingual Support** - English, Urdu, Hindi with Language selector modal
-5. **30-Day Ramzan Challenge** - Daily tracker for prayer, Quran, Taraweeh
+5. **30-Day Salah Challenge** - Interactive tick/checkbox for 5 daily prayers + Quran + Taraweeh
+   - Google OAuth login to track progress
+   - Flower animations when completing prayers
+   - Progress stats (total prayers, Quran days, Taraweeh days)
+   - Admin panel shows all user progress
 6. **Salah Commitment Registration** - Form with Admin approval workflow
-7. **UPI Donation Modal** - ₹10 website maintenance donation
+7. **UPI Donation Modal** - Admin-configurable UPI ID for ₹10 donations
 8. **Mobile Menu** - Quran Class, Halaqah, Meeting Room, WhatsApp links
 9. **Masjid Gallery** - Public gallery page + Admin upload interface
 10. **Committee/Youth Group** - 21-member management with rank, phone, experience
 11. **Imam Page** - Name, photo, contact with "Call Now" button
-12. **Footer** - Location, WhatsApp, Map, Social media icons
+12. **Urgent Message Banner** - Scrolling marquee controlled from admin
+13. **About Masjid Page** - With "Coming Soon" history section
+14. **Footer** - Social media links (Instagram, Facebook, Twitter, YouTube)
 
 ### API Endpoints
 - `POST /api/admin/login` - Admin authentication
@@ -47,6 +56,13 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
 - `GET/POST/DELETE /api/gallery` - Gallery images management
 - `GET/POST/PUT/DELETE /api/committee` - Committee members management
 - `GET/POST /api/imam` - Imam information management
+- `GET/POST /api/urgent-message` - Urgent message management
+- `GET/POST /api/upi-settings` - UPI settings management
+- `POST /api/auth/session` - Google OAuth session exchange
+- `GET /api/auth/me` - Get current authenticated user
+- `POST /api/auth/logout` - Logout user
+- `GET/POST /api/salah-progress` - User Salah progress tracking
+- `GET /api/admin/salah-progress` - Admin view all users progress
 - `POST /api/registrations` - Salah commitment registration
 - `GET /api/registrations` - Admin view registrations
 - `PUT /api/registrations/{id}/status` - Update registration status
@@ -54,12 +70,10 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
 ## Backlog / Future Tasks
 
 ### P1 - High Priority
-- [ ] Implement About Masjid page
 - [ ] Implement Suggestions page/modal
 
-### P2 - Medium Priority
-- [ ] Ramzan Challenge Polling mechanism (if different from tracker)
-- [ ] Add actual URLs to Footer Social Media Icons
+### P2 - Medium Priority  
+- [ ] Add actual masjid history content
 
 ### P3 - Low Priority
 - [ ] Optimize image sizes for gallery

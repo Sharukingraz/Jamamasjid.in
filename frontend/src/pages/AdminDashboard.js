@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle } from "lucide-react";
+import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle, IndianRupee, Calendar } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -71,6 +71,15 @@ const AdminDashboard = () => {
     active: true
   });
 
+  // UPI Settings state
+  const [upiSettings, setUpiSettings] = useState({
+    upi_id: "",
+    merchant_name: "Khorad Masjid Website"
+  });
+
+  // Salah Progress state
+  const [salahProgress, setSalahProgress] = useState([]);
+
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
@@ -85,6 +94,8 @@ const AdminDashboard = () => {
     fetchCommitteeMembers();
     fetchImamInfo();
     fetchUrgentMessage();
+    fetchUPISettings();
+    fetchSalahProgress();
   }, []);
 
   const getAuthHeaders = () => {
@@ -424,6 +435,43 @@ const AdminDashboard = () => {
     }
   };
 
+  // UPI Settings functions
+  const fetchUPISettings = async () => {
+    try {
+      const response = await axios.get(`${API}/upi-settings`);
+      if (response.data) {
+        setUpiSettings(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching UPI settings:', error);
+    }
+  };
+
+  const updateUPISettings = async () => {
+    if (!upiSettings.upi_id) {
+      toast.error('Please enter UPI ID');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/upi-settings`, upiSettings, getAuthHeaders());
+      toast.success(t('upiSettingsUpdated', language));
+      fetchUPISettings();
+    } catch (error) {
+      console.error('Error updating UPI settings:', error);
+      toast.error('Failed to update UPI settings');
+    }
+  };
+
+  const fetchSalahProgress = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/salah-progress`, getAuthHeaders());
+      setSalahProgress(response.data);
+    } catch (error) {
+      console.error('Error fetching salah progress:', error);
+    }
+  };
+
   const fetchRegistrationSettings = async () => {
     try {
       const response = await axios.get(`${API}/registration-settings`, getAuthHeaders());
@@ -496,6 +544,8 @@ const AdminDashboard = () => {
         <Tabs defaultValue="prayer-times" className="space-y-6">
           <TabsList className="flex flex-wrap gap-2 h-auto p-2 max-w-6xl">
             <TabsTrigger value="urgent-message" className="flex-shrink-0">{t('urgentMessage', language)}</TabsTrigger>
+            <TabsTrigger value="upi-settings" className="flex-shrink-0">{t('upiSettings', language)}</TabsTrigger>
+            <TabsTrigger value="salah-progress" className="flex-shrink-0">{t('salahProgressTracker', language)}</TabsTrigger>
             <TabsTrigger value="prayer-times" className="flex-shrink-0">{t('prayerTimes', language)}</TabsTrigger>
             <TabsTrigger value="slider" className="flex-shrink-0">{t('heroSlider', language)}</TabsTrigger>
             <TabsTrigger value="gallery" className="flex-shrink-0">{t('masjidGallery', language)}</TabsTrigger>
@@ -559,6 +609,145 @@ const AdminDashboard = () => {
                   <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
                     <p className="text-sm text-red-800 font-medium">{t('preview', language)}:</p>
                     <p className="text-red-700 mt-1">{urgentMessage.message}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="upi-settings">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <IndianRupee className="w-5 h-5 text-emerald-600" />
+                  {t('upiSettings', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-slate-600">{t('upiSettingsDescription', language)}</p>
+                
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">{t('upiId', language)} *</label>
+                  <Input
+                    data-testid="upi-id-input"
+                    type="text"
+                    value={upiSettings.upi_id}
+                    onChange={(e) => setUpiSettings({...upiSettings, upi_id: e.target.value})}
+                    placeholder="yourname@paytm, yourname@ybl, etc."
+                    className="bg-slate-50"
+                  />
+                  <p className="text-xs text-slate-500">{t('upiIdHelp', language)}</p>
+                </div>
+                
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">{t('merchantName', language)}</label>
+                  <Input
+                    data-testid="merchant-name-input"
+                    type="text"
+                    value={upiSettings.merchant_name}
+                    onChange={(e) => setUpiSettings({...upiSettings, merchant_name: e.target.value})}
+                    placeholder="Khorad Masjid Website"
+                    className="bg-slate-50"
+                  />
+                </div>
+                
+                <Button
+                  data-testid="update-upi-settings-button"
+                  onClick={updateUPISettings}
+                  className="bg-emerald-700 hover:bg-emerald-800"
+                >
+                  {t('updateUPISettings', language)}
+                </Button>
+                
+                {upiSettings.upi_id && (
+                  <div className="mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
+                    <p className="text-sm text-emerald-800 font-medium">{t('currentUPIId', language)}:</p>
+                    <p className="text-emerald-700 mt-1 font-mono">{upiSettings.upi_id}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="salah-progress">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-purple-600" />
+                  {t('salahProgressTracker', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-slate-600 mb-4">{t('viewAllUsersProgress', language)}</p>
+                
+                {salahProgress.length === 0 ? (
+                  <p className="text-slate-500 text-center py-8">{t('noUsersYet', language)}</p>
+                ) : (
+                  <div className="space-y-4 max-h-[600px] overflow-y-auto">
+                    {salahProgress.map((user) => (
+                      <div
+                        key={user.user_id}
+                        className="p-4 bg-slate-50 rounded-lg border border-slate-200"
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            {user.picture ? (
+                              <img src={user.picture} alt={user.name} className="w-10 h-10 rounded-full" />
+                            ) : (
+                              <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                <User className="w-5 h-5 text-purple-600" />
+                              </div>
+                            )}
+                            <div>
+                              <p className="font-semibold text-slate-800">{user.name}</p>
+                              <p className="text-sm text-slate-500">{user.email}</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-4 text-sm">
+                            <div className="text-center">
+                              <p className="font-bold text-purple-700">{user.total_prayers}</p>
+                              <p className="text-xs text-slate-500">{t('prayers', language)}</p>
+                            </div>
+                            <div className="text-center">
+                              <p className="font-bold text-emerald-700">{user.total_quran}</p>
+                              <p className="text-xs text-slate-500">{t('quran', language)}</p>
+                            </div>
+                            <div className="text-center">
+                              <p className="font-bold text-amber-600">{user.total_taraweeh}</p>
+                              <p className="text-xs text-slate-500">{t('taraweeh', language)}</p>
+                            </div>
+                            <div className="text-center">
+                              <p className="font-bold text-slate-700">{user.days_tracked}</p>
+                              <p className="text-xs text-slate-500">{t('daysTracked', language)}</p>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {user.progress && user.progress.length > 0 && (
+                          <div className="mt-2">
+                            <p className="text-xs text-slate-500 mb-2">Daily Progress:</p>
+                            <div className="flex flex-wrap gap-1">
+                              {user.progress.map((day) => {
+                                const completed = [day.fajr, day.dhuhr, day.asr, day.maghrib, day.isha].filter(Boolean).length;
+                                return (
+                                  <div
+                                    key={day.day}
+                                    className={`w-8 h-8 rounded flex items-center justify-center text-xs font-medium ${
+                                      completed === 5 ? 'bg-purple-600 text-white' :
+                                      completed > 0 ? 'bg-purple-200 text-purple-800' :
+                                      'bg-slate-200 text-slate-500'
+                                    }`}
+                                    title={`Day ${day.day}: ${completed}/5 prayers`}
+                                  >
+                                    {day.day}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )}
               </CardContent>

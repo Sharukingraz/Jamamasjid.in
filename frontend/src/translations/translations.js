@@ -44,6 +44,20 @@ export const translations = {
     complete: 'Complete!',
     progress: 'Progress',
     alhamdulillah: 'Alhamdulillah! Challenge completed for Day',
+    loginToTrack: 'Login to Track Your Progress',
+    loginDescription: 'Sign in with Google to save your Salah progress and compete with others in the community.',
+    signInWithGoogle: 'Sign in with Google',
+    prayerCompleted: 'MashaAllah! Prayer marked!',
+    prayersCompleted: 'Prayers',
+    quranDays: 'Quran Days',
+    taraweehDays: 'Taraweeh Days',
+    prayers: 'prayers',
+    quran: 'Quran',
+    salahProgressTracker: 'Salah Progress Tracker',
+    viewAllUsersProgress: 'View all users Salah progress',
+    noUsersYet: 'No users have started tracking yet',
+    totalPrayers: 'Total Prayers',
+    daysTracked: 'Days Tracked',
     
     // Admin
     adminLogin: 'Admin Login',
@@ -212,7 +226,18 @@ export const translations = {
     updateUrgentMessage: 'Update Message',
     clearMessage: 'Clear Message',
     preview: 'Preview',
-    urgentMessageUpdated: 'Urgent message updated successfully!'
+    urgentMessageUpdated: 'Urgent message updated successfully!',
+    
+    // UPI Settings
+    upiSettings: 'UPI Settings',
+    upiSettingsDescription: 'Configure the UPI ID for receiving ₹10 website maintenance donations. Change this if payments fail.',
+    upiId: 'UPI ID',
+    upiIdHelp: 'Enter your UPI ID (e.g., yourname@paytm, yourname@ybl, 9876543210@upi)',
+    merchantName: 'Merchant Name',
+    updateUPISettings: 'Update UPI Settings',
+    currentUPIId: 'Current UPI ID',
+    upiSettingsUpdated: 'UPI settings updated successfully!',
+    upiNotConfigured: 'UPI payment not configured. Please contact admin.'
   },
   ur: {
     // Navbar
@@ -259,6 +284,20 @@ export const translations = {
     complete: 'مکمل!',
     progress: 'پیشرفت',
     alhamdulillah: 'الحمدللہ! دن کا چیلنج مکمل ہو گیا',
+    loginToTrack: 'اپنی پیشرفت ٹریک کرنے کے لیے لاگ ان کریں',
+    loginDescription: 'اپنی نماز کی پیشرفت محفوظ کرنے اور کمیونٹی کے ساتھ مقابلہ کرنے کے لیے گوگل سے سائن ان کریں۔',
+    signInWithGoogle: 'گوگل سے سائن ان کریں',
+    prayerCompleted: 'ماشاءاللہ! نماز مکمل!',
+    prayersCompleted: 'نمازیں',
+    quranDays: 'قرآن کے دن',
+    taraweehDays: 'تراویح کے دن',
+    prayers: 'نمازیں',
+    quran: 'قرآن',
+    salahProgressTracker: 'نماز پیشرفت ٹریکر',
+    viewAllUsersProgress: 'تمام صارفین کی نماز کی پیشرفت دیکھیں',
+    noUsersYet: 'ابھی تک کسی صارف نے ٹریکنگ شروع نہیں کی',
+    totalPrayers: 'کل نمازیں',
+    daysTracked: 'دن ٹریک کیے گئے',
     
     // Admin
     adminLogin: 'ایڈمن لاگ ان',
@@ -427,7 +466,18 @@ export const translations = {
     updateUrgentMessage: 'پیغام اپ ڈیٹ کریں',
     clearMessage: 'پیغام صاف کریں',
     preview: 'پیش نظارہ',
-    urgentMessageUpdated: 'فوری پیغام کامیابی سے اپ ڈیٹ ہو گیا!'
+    urgentMessageUpdated: 'فوری پیغام کامیابی سے اپ ڈیٹ ہو گیا!',
+    
+    // UPI Settings
+    upiSettings: 'UPI سیٹنگز',
+    upiSettingsDescription: '₹10 ویب سائٹ مینٹیننس ڈونیشن وصول کرنے کے لیے UPI ID کنفیگر کریں۔ اگر ادائیگی ناکام ہو تو اسے تبدیل کریں۔',
+    upiId: 'UPI آئی ڈی',
+    upiIdHelp: 'اپنی UPI ID درج کریں (مثال: yourname@paytm, yourname@ybl)',
+    merchantName: 'مرچنٹ نام',
+    updateUPISettings: 'UPI سیٹنگز اپ ڈیٹ کریں',
+    currentUPIId: 'موجودہ UPI ID',
+    upiSettingsUpdated: 'UPI سیٹنگز کامیابی سے اپ ڈیٹ ہو گئیں!',
+    upiNotConfigured: 'UPI ادائیگی کنفیگر نہیں ہے۔ براہ کرم ایڈمن سے رابطہ کریں۔'
   },
   hi: {
     // Navbar
@@ -474,6 +524,20 @@ export const translations = {
     complete: 'पूर्ण!',
     progress: 'प्रगति',
     alhamdulillah: 'अलहम्दुलिल्लाह! दिन का चैलेंज पूरा हो गया',
+    loginToTrack: 'अपनी प्रगति ट्रैक करने के लिए लॉगिन करें',
+    loginDescription: 'अपनी नमाज़ प्रगति सहेजने और समुदाय के साथ प्रतिस्पर्धा करने के लिए Google से साइन इन करें।',
+    signInWithGoogle: 'Google से साइन इन करें',
+    prayerCompleted: 'माशाअल्लाह! नमाज़ पूर्ण!',
+    prayersCompleted: 'नमाज़ें',
+    quranDays: 'कुरान के दिन',
+    taraweehDays: 'तरावीह के दिन',
+    prayers: 'नमाज़ें',
+    quran: 'कुरान',
+    salahProgressTracker: 'नमाज़ प्रगति ट्रैकर',
+    viewAllUsersProgress: 'सभी उपयोगकर्ताओं की नमाज़ प्रगति देखें',
+    noUsersYet: 'अभी तक किसी उपयोगकर्ता ने ट्रैकिंग शुरू नहीं की',
+    totalPrayers: 'कुल नमाज़ें',
+    daysTracked: 'दिन ट्रैक किए गए',
     
     // Admin
     adminLogin: 'एडमिन लॉगिन',
@@ -642,7 +706,18 @@ export const translations = {
     updateUrgentMessage: 'संदेश अपडेट करें',
     clearMessage: 'संदेश साफ करें',
     preview: 'पूर्वावलोकन',
-    urgentMessageUpdated: 'अत्यावश्यक संदेश सफलतापूर्वक अपडेट किया गया!'
+    urgentMessageUpdated: 'अत्यावश्यक संदेश सफलतापूर्वक अपडेट किया गया!',
+    
+    // UPI Settings
+    upiSettings: 'UPI सेटिंग्स',
+    upiSettingsDescription: '₹10 वेबसाइट रखरखाव दान प्राप्त करने के लिए UPI ID कॉन्फ़िगर करें। भुगतान विफल होने पर इसे बदलें।',
+    upiId: 'UPI आईडी',
+    upiIdHelp: 'अपनी UPI ID दर्ज करें (उदा: yourname@paytm, yourname@ybl)',
+    merchantName: 'मर्चेंट नाम',
+    updateUPISettings: 'UPI सेटिंग्स अपडेट करें',
+    currentUPIId: 'वर्तमान UPI ID',
+    upiSettingsUpdated: 'UPI सेटिंग्स सफलतापूर्वक अपडेट की गईं!',
+    upiNotConfigured: 'UPI भुगतान कॉन्फ़िगर नहीं है। कृपया एडमिन से संपर्क करें।'
   }
 };
 

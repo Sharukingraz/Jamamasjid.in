@@ -1,22 +1,49 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import { IndianRupee, Smartphone } from "lucide-react";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
 
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
 const DonationPaymentModal = ({ isOpen, onClose }) => {
   const { language } = useLanguage();
+  const [upiSettings, setUpiSettings] = useState({
+    upi_id: "",
+    merchant_name: "Khorad Masjid Website"
+  });
   
-  // UPI ID for receiving payments - Update this with your actual UPI ID
-  const UPI_ID = "yourname@paytm"; // Replace with actual UPI ID
   const AMOUNT = "10";
-  const MERCHANT_NAME = "Khorad Masjid Website";
   const TRANSACTION_NOTE = "Website Maintenance Donation";
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchUPISettings();
+    }
+  }, [isOpen]);
+
+  const fetchUPISettings = async () => {
+    try {
+      const response = await axios.get(`${API}/upi-settings`);
+      if (response.data) {
+        setUpiSettings(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching UPI settings:', error);
+    }
+  };
   
   const handleUPIPayment = () => {
+    if (!upiSettings.upi_id) {
+      alert(t('upiNotConfigured', language));
+      return;
+    }
+    
     // UPI deep link that works with all UPI apps (PhonePe, Google Pay, Paytm, etc.)
-    const upiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${AMOUNT}&cu=INR&tn=${encodeURIComponent(TRANSACTION_NOTE)}`;
+    const upiUrl = `upi://pay?pa=${upiSettings.upi_id}&pn=${encodeURIComponent(upiSettings.merchant_name)}&am=${AMOUNT}&cu=INR&tn=${encodeURIComponent(TRANSACTION_NOTE)}`;
     
     // Open UPI payment
     window.location.href = upiUrl;
@@ -48,10 +75,17 @@ const DonationPaymentModal = ({ isOpen, onClose }) => {
             <p className="text-4xl font-bold text-emerald-900">₹10</p>
           </div>
           
+          {!upiSettings.upi_id && (
+            <div className="bg-yellow-50 p-3 rounded-lg border border-yellow-200 text-center">
+              <p className="text-sm text-yellow-700">{t('upiNotConfigured', language)}</p>
+            </div>
+          )}
+          
           <Button
             data-testid="upi-payment-button"
             onClick={handleUPIPayment}
-            className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-6 rounded-full font-semibold text-lg flex items-center justify-center gap-2"
+            disabled={!upiSettings.upi_id}
+            className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-6 rounded-full font-semibold text-lg flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Smartphone className="w-5 h-5" />
             {t('payWithUPI', language)}

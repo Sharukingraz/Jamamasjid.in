@@ -77,4 +77,11 @@ agenthub/agents/youtube/db
 .cache/
 
 # Mobile development
-android-sdk/ 
+android-sdk/ exports
+(1)/root
+(1)/archive.zip
+exports
+(1)/root/archive.zip
+archive
+(1).zip
+archive.zip
