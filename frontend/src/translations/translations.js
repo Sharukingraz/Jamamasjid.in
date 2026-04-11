@@ -61,6 +61,7 @@ export const translations = {
     thirtyDayChallengeTracker: '30 Day Challenge Tracker',
     today: 'Today',
     onlyCurrentDayAllowed: 'You can only mark prayers for today',
+    prayerNotYetTime: 'time has not arrived yet',
     viewChallengeTracker: '30 Day Challenge Tracker',
     
     // Admin
@@ -344,6 +345,7 @@ export const translations = {
     thirtyDayChallengeTracker: '30 دن چیلنج ٹریکر',
     today: 'آج',
     onlyCurrentDayAllowed: 'آپ صرف آج کی نمازیں مارک کر سکتے ہیں',
+    prayerNotYetTime: 'کا وقت ابھی نہیں آیا',
     viewChallengeTracker: '30 دن چیلنج ٹریکر',
     
     // Admin
@@ -627,6 +629,7 @@ export const translations = {
     thirtyDayChallengeTracker: '30 दिन चैलेंज ट्रैकर',
     today: 'आज',
     onlyCurrentDayAllowed: 'आप केवल आज की नमाज़ें मार्क कर सकते हैं',
+    prayerNotYetTime: 'का समय अभी नहीं आया',
     viewChallengeTracker: '30 दिन चैलेंज ट्रैकर',
     
     // Admin

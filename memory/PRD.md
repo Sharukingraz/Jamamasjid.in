@@ -39,6 +39,8 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
    - Flower animations when completing prayers
    - Progress stats (total prayers, Quran days, Taraweeh days)
    - Admin panel shows all user progress
+   - **Prayer time validation** - Can only mark a prayer AFTER its scheduled time has passed (fetched from Prayer Times API)
+   - Shows countdown timer for prayers not yet available
 6. **Salah Commitment Registration** - Form with Admin approval workflow
 7. **UPI Donation Modal** - Admin-configurable UPI ID and QR code for ₹10 donations
    - **Donation Details Form** - After QR scan, users submit Name, Phone, Address, Amount, UTR number

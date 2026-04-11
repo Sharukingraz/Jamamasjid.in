@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
-import { Calendar, CheckCircle2, Flower2, BookOpen, Moon, LogIn, Lock } from "lucide-react";
+import { Calendar, CheckCircle2, Flower2, BookOpen, Moon, LogIn, Lock, Clock } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Card } from "../components/ui/card";
 import { toast } from "sonner";
@@ -19,6 +19,8 @@ const SalahChallengePage = () => {
   const [progress, setProgress] = useState([]);
   const [loading, setLoading] = useState(true);
   const [flowers, setFlowers] = useState([]);
+  const [prayerTimes, setPrayerTimes] = useState(null);
+  const [currentTime, setCurrentTime] = useState(new Date());
   const { language } = useLanguage();
 
   // Calculate current day (1-30)
@@ -38,7 +40,58 @@ const SalahChallengePage = () => {
 
   useEffect(() => {
     checkAuth();
+    fetchPrayerTimes();
+    
+    // Update current time every minute
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
+    
+    return () => clearInterval(timer);
   }, []);
+
+  const fetchPrayerTimes = async () => {
+    try {
+      const response = await axios.get(`${API}/prayer-times`);
+      setPrayerTimes(response.data);
+    } catch (error) {
+      console.error('Error fetching prayer times:', error);
+    }
+  };
+
+  // Convert prayer time string (e.g., "05:15") to today's Date object
+  const getPrayerDateTime = (timeStr) => {
+    if (!timeStr) return null;
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    const today = new Date();
+    today.setHours(hours, minutes, 0, 0);
+    return today;
+  };
+
+  // Check if a prayer time has passed
+  const isPrayerTimePassed = (prayer) => {
+    if (!prayerTimes) return false;
+    const prayerTime = getPrayerDateTime(prayerTimes[prayer]);
+    if (!prayerTime) return false;
+    return currentTime >= prayerTime;
+  };
+
+  // Get human-readable time until prayer is available
+  const getTimeUntilPrayer = (prayer) => {
+    if (!prayerTimes) return null;
+    const prayerTime = getPrayerDateTime(prayerTimes[prayer]);
+    if (!prayerTime) return null;
+    if (currentTime >= prayerTime) return null;
+    
+    const diff = prayerTime - currentTime;
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    }
+    return `${minutes}m`;
+  };
 
   const checkAuth = async () => {
     try {
@@ -102,6 +155,13 @@ const SalahChallengePage = () => {
     // Only allow toggling for current day
     if (day !== currentDay) {
       toast.error(t('onlyCurrentDayAllowed', language));
+      return;
+    }
+
+    // Check if prayer time has passed (only for the 5 daily prayers)
+    if (PRAYERS.includes(field) && !isPrayerTimePassed(field)) {
+      const timeUntil = getTimeUntilPrayer(field);
+      toast.error(`${t(field, language)} ${t('prayerNotYetTime', language)} (${timeUntil})`);
       return;
     }
 
@@ -334,23 +394,38 @@ const SalahChallengePage = () => {
 
                 {/* 5 Daily Prayers */}
                 <div className="grid grid-cols-5 gap-1 mb-3">
-                  {PRAYERS.map(prayer => (
-                    <button
-                      key={prayer}
-                      onClick={() => handleToggle(day, prayer, dayProgress[prayer])}
-                      disabled={isFutureDay || (!user && !isCurrentDay)}
-                      className={`flex flex-col items-center p-1.5 rounded-lg transition-all duration-200 ${
-                        dayProgress[prayer]
-                          ? 'bg-purple-600 text-white shadow-md'
-                          : isCurrentDay && user
-                            ? 'bg-slate-100 text-slate-600 hover:bg-purple-100 cursor-pointer'
-                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                      }`}
-                    >
-                      <CheckCircle2 className={`w-4 h-4 ${dayProgress[prayer] ? 'animate-bounce' : ''}`} />
-                      <span className="text-[10px] font-medium capitalize">{t(prayer, language)}</span>
-                    </button>
-                  ))}
+                  {PRAYERS.map(prayer => {
+                    const prayerTimePassed = isPrayerTimePassed(prayer);
+                    const timeUntil = getTimeUntilPrayer(prayer);
+                    const canMark = isCurrentDay && user && prayerTimePassed;
+                    
+                    return (
+                      <button
+                        key={prayer}
+                        onClick={() => handleToggle(day, prayer, dayProgress[prayer])}
+                        disabled={isFutureDay || (!user && !isCurrentDay) || (isCurrentDay && !prayerTimePassed)}
+                        title={isCurrentDay && !prayerTimePassed && timeUntil ? `Available in ${timeUntil}` : ''}
+                        className={`flex flex-col items-center p-1.5 rounded-lg transition-all duration-200 relative ${
+                          dayProgress[prayer]
+                            ? 'bg-purple-600 text-white shadow-md'
+                            : canMark
+                              ? 'bg-slate-100 text-slate-600 hover:bg-purple-100 cursor-pointer'
+                              : isCurrentDay && !prayerTimePassed
+                                ? 'bg-orange-50 text-orange-400 cursor-not-allowed border border-orange-200'
+                                : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        }`}
+                      >
+                        {isCurrentDay && !prayerTimePassed && !dayProgress[prayer] && (
+                          <Clock className="w-3 h-3 absolute top-0.5 right-0.5 text-orange-400" />
+                        )}
+                        <CheckCircle2 className={`w-4 h-4 ${dayProgress[prayer] ? 'animate-bounce' : ''}`} />
+                        <span className="text-[10px] font-medium capitalize">{t(prayer, language)}</span>
+                        {isCurrentDay && !prayerTimePassed && timeUntil && (
+                          <span className="text-[8px] text-orange-500">{timeUntil}</span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* Quran & Taraweeh */}
