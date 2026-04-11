@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Calendar, CheckCircle2 } from "lucide-react";
+import { Calendar, ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { useLanguage } from "../context/LanguageContext";
@@ -23,26 +23,14 @@ const SalahSection = () => {
           <p className="text-slate-600 mb-6 text-lg">
             {t('ramzanDescription', language)}
           </p>
-          <div className="flex flex-wrap gap-4 mb-6">
-            <div className="flex items-center gap-2 bg-purple-100 px-4 py-2 rounded-full">
-              <CheckCircle2 className="w-5 h-5 text-purple-700" />
-              <span className="text-sm font-medium text-purple-900">{t('fiveTimesPrayer', language)}</span>
-            </div>
-            <div className="flex items-center gap-2 bg-purple-100 px-4 py-2 rounded-full">
-              <CheckCircle2 className="w-5 h-5 text-purple-700" />
-              <span className="text-sm font-medium text-purple-900">{t('quranRecitation', language)}</span>
-            </div>
-            <div className="flex items-center gap-2 bg-purple-100 px-4 py-2 rounded-full">
-              <CheckCircle2 className="w-5 h-5 text-purple-700" />
-              <span className="text-sm font-medium text-purple-900">{t('taraweeh', language)}</span>
-            </div>
-          </div>
           <Link to="/salah-challenge">
             <Button
               data-testid="view-salah-challenge-button"
-              className="bg-purple-700 hover:bg-purple-800 text-white px-8 py-6 text-lg rounded-full shadow-lg hover:shadow-purple-200 transition-all"
+              className="bg-gradient-to-r from-purple-600 to-purple-800 hover:from-purple-700 hover:to-purple-900 text-white px-10 py-7 text-xl font-bold rounded-full shadow-xl hover:shadow-purple-300 transition-all transform hover:scale-105 flex items-center gap-3"
             >
-              {t('viewChallengeTracker', language)}
+              <Calendar className="w-6 h-6" />
+              {t('thirtyDayChallengeTracker', language)}
+              <ArrowRight className="w-6 h-6" />
             </Button>
           </Link>
         </div>

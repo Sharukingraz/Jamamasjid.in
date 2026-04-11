@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
-import { Calendar, CheckCircle2, Flower2, BookOpen, Moon, LogIn } from "lucide-react";
+import { Calendar, CheckCircle2, Flower2, BookOpen, Moon, LogIn, Lock } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Card } from "../components/ui/card";
 import { toast } from "sonner";
@@ -20,6 +20,18 @@ const SalahChallengePage = () => {
   const [loading, setLoading] = useState(true);
   const [flowers, setFlowers] = useState([]);
   const { language } = useLanguage();
+
+  // Calculate current day (1-30)
+  const getCurrentDay = () => {
+    // For demo, we'll use day 1. In production, you can calculate based on challenge start date
+    const startDate = new Date('2026-01-01'); // Set your challenge start date
+    const today = new Date();
+    const diffTime = Math.abs(today - startDate);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return Math.min(Math.max(diffDays, 1), 30); // Clamp between 1 and 30
+  };
+
+  const currentDay = getCurrentDay();
 
   // Initialize 30 days
   const days = Array.from({ length: 30 }, (_, i) => i + 1);
@@ -82,7 +94,16 @@ const SalahChallengePage = () => {
   };
 
   const handleToggle = async (day, field, currentValue) => {
-    if (!user) return;
+    if (!user) {
+      handleGoogleLogin();
+      return;
+    }
+    
+    // Only allow toggling for current day
+    if (day !== currentDay) {
+      toast.error(t('onlyCurrentDayAllowed', language));
+      return;
+    }
 
     const newValue = !currentValue;
     
@@ -190,7 +211,7 @@ const SalahChallengePage = () => {
               <Calendar className="w-7 h-7 text-white" />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold font-serif text-purple-900">
-              {t('thirtyDaysChallenge', language)}
+              {t('thirtyDayChallengeTracker', language)}
             </h1>
           </div>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
@@ -198,134 +219,175 @@ const SalahChallengePage = () => {
           </p>
         </div>
 
-        {!user ? (
-          <Card className="max-w-md mx-auto p-8 text-center">
-            <LogIn className="w-16 h-16 text-purple-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-purple-900 mb-4">{t('loginToTrack', language)}</h2>
-            <p className="text-slate-600 mb-6">{t('loginDescription', language)}</p>
+        {/* Google Login Section - Always shown at top if not logged in */}
+        {!user && (
+          <Card className="max-w-lg mx-auto p-8 mb-8 bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200">
+            <div className="flex items-center gap-4 mb-4">
+              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center">
+                <LogIn className="w-8 h-8 text-purple-600" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-purple-900">{t('loginToTrack', language)}</h2>
+                <p className="text-slate-600">{t('loginDescription', language)}</p>
+              </div>
+            </div>
             <Button
               onClick={handleGoogleLogin}
-              className="bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50 px-8 py-6 rounded-full font-semibold flex items-center gap-3 mx-auto"
+              className="w-full bg-white border-2 border-slate-200 text-slate-700 hover:bg-slate-50 px-8 py-6 rounded-full font-semibold flex items-center justify-center gap-3"
             >
               <img src="https://www.google.com/favicon.ico" alt="Google" className="w-5 h-5" />
               {t('signInWithGoogle', language)}
             </Button>
           </Card>
-        ) : (
-          <>
-            {/* User Info & Stats */}
-            <div className="mb-8">
-              <Card className="p-6 bg-gradient-to-r from-purple-50 to-pink-50">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                  <div className="flex items-center gap-4">
-                    <img 
-                      src={user.picture || 'https://via.placeholder.com/50'} 
-                      alt={user.name}
-                      className="w-14 h-14 rounded-full border-3 border-purple-300"
-                    />
-                    <div>
-                      <p className="font-bold text-purple-900 text-lg">{user.name}</p>
-                      <p className="text-slate-600 text-sm">{user.email}</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-6">
-                    <div className="text-center">
-                      <p className="text-3xl font-bold text-purple-700">{stats.totalPrayers}</p>
-                      <p className="text-sm text-slate-600">{t('prayersCompleted', language)}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-3xl font-bold text-emerald-700">{stats.totalQuran}</p>
-                      <p className="text-sm text-slate-600">{t('quranDays', language)}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-3xl font-bold text-amber-600">{stats.totalTaraweeh}</p>
-                      <p className="text-sm text-slate-600">{t('taraweehDays', language)}</p>
-                    </div>
+        )}
+
+        {/* User Info & Stats - Only shown when logged in */}
+        {user && (
+          <div className="mb-8">
+            <Card className="p-6 bg-gradient-to-r from-purple-50 to-pink-50">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                  <img 
+                    src={user.picture || 'https://via.placeholder.com/50'} 
+                    alt={user.name}
+                    className="w-14 h-14 rounded-full border-3 border-purple-300"
+                  />
+                  <div>
+                    <p className="font-bold text-purple-900 text-lg">{user.name}</p>
+                    <p className="text-slate-600 text-sm">{user.email}</p>
                   </div>
                 </div>
-              </Card>
-            </div>
+                <div className="flex gap-6">
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-purple-700">{stats.totalPrayers}</p>
+                    <p className="text-sm text-slate-600">{t('prayersCompleted', language)}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-emerald-700">{stats.totalQuran}</p>
+                    <p className="text-sm text-slate-600">{t('quranDays', language)}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-amber-600">{stats.totalTaraweeh}</p>
+                    <p className="text-sm text-slate-600">{t('taraweehDays', language)}</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
 
-            {/* Days Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {days.map(day => {
-                const dayProgress = getDayProgress(day);
-                const completedPrayers = PRAYERS.filter(p => dayProgress[p]).length;
-                const allComplete = completedPrayers === 5 && dayProgress.quran && dayProgress.taraweeh;
+        {/* Current Day Indicator */}
+        <div className="text-center mb-6">
+          <span className="inline-flex items-center gap-2 bg-purple-600 text-white px-6 py-3 rounded-full text-lg font-bold shadow-lg">
+            <Calendar className="w-5 h-5" />
+            {t('today', language)}: {t('day', language)} {currentDay}
+          </span>
+        </div>
+
+        {/* Days Grid - Always visible */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          {days.map(day => {
+            const dayProgress = getDayProgress(day);
+            const completedPrayers = PRAYERS.filter(p => dayProgress[p]).length;
+            const allComplete = completedPrayers === 5 && dayProgress.quran && dayProgress.taraweeh;
+            const isCurrentDay = day === currentDay;
+            const isPastDay = day < currentDay;
+            const isFutureDay = day > currentDay;
+            
+            return (
+              <Card 
+                key={day}
+                data-testid={`salah-day-${day}`}
+                className={`p-4 transition-all duration-300 relative ${
+                  isCurrentDay
+                    ? 'bg-gradient-to-br from-purple-100 to-pink-100 border-3 border-purple-500 shadow-xl ring-4 ring-purple-200' 
+                    : allComplete 
+                      ? 'bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300' 
+                      : isPastDay
+                        ? 'bg-slate-50 border border-slate-200'
+                        : 'bg-white border border-slate-200 opacity-60'
+                }`}
+              >
+                {/* Lock icon for future days */}
+                {isFutureDay && (
+                  <div className="absolute top-2 right-2">
+                    <Lock className="w-4 h-4 text-slate-400" />
+                  </div>
+                )}
                 
-                return (
-                  <Card 
-                    key={day}
-                    data-testid={`salah-day-${day}`}
-                    className={`p-4 transition-all duration-300 ${
-                      allComplete 
-                        ? 'bg-gradient-to-br from-purple-100 to-pink-100 border-2 border-purple-300 shadow-lg' 
-                        : 'bg-white hover:shadow-md'
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className={`text-sm font-bold px-3 py-1 rounded-full ${
+                      isCurrentDay 
+                        ? 'bg-purple-600 text-white animate-pulse' 
+                        : allComplete
+                          ? 'bg-green-600 text-white'
+                          : 'bg-slate-200 text-slate-700'
+                    }`}>
+                      {t('day', language)} {day}
+                    </span>
+                    {allComplete && (
+                      <Flower2 className="w-5 h-5 text-pink-500 animate-pulse" />
+                    )}
+                  </div>
+                </div>
+
+                {/* 5 Daily Prayers */}
+                <div className="grid grid-cols-5 gap-1 mb-3">
+                  {PRAYERS.map(prayer => (
+                    <button
+                      key={prayer}
+                      onClick={() => handleToggle(day, prayer, dayProgress[prayer])}
+                      disabled={isFutureDay || (!user && !isCurrentDay)}
+                      className={`flex flex-col items-center p-1.5 rounded-lg transition-all duration-200 ${
+                        dayProgress[prayer]
+                          ? 'bg-purple-600 text-white shadow-md'
+                          : isCurrentDay && user
+                            ? 'bg-slate-100 text-slate-600 hover:bg-purple-100 cursor-pointer'
+                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                      }`}
+                    >
+                      <CheckCircle2 className={`w-4 h-4 ${dayProgress[prayer] ? 'animate-bounce' : ''}`} />
+                      <span className="text-[10px] font-medium capitalize">{t(prayer, language)}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Quran & Taraweeh */}
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => handleToggle(day, 'quran', dayProgress.quran)}
+                    disabled={isFutureDay || (!user && !isCurrentDay)}
+                    className={`flex-1 flex items-center justify-center gap-1 p-1.5 rounded-lg transition-all duration-200 ${
+                      dayProgress.quran
+                        ? 'bg-emerald-600 text-white shadow-md'
+                        : isCurrentDay && user
+                          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer'
+                          : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2">
-                        <span className="bg-purple-600 text-white text-sm font-bold px-3 py-1 rounded-full">
-                          {t('day', language)} {day}
-                        </span>
-                        {allComplete && (
-                          <Flower2 className="w-5 h-5 text-pink-500 animate-pulse" />
-                        )}
-                      </div>
-                      <span className="text-sm text-slate-500">
-                        {completedPrayers}/5 {t('prayers', language)}
-                      </span>
-                    </div>
-
-                    {/* 5 Daily Prayers */}
-                    <div className="grid grid-cols-5 gap-2 mb-4">
-                      {PRAYERS.map(prayer => (
-                        <button
-                          key={prayer}
-                          onClick={() => handleToggle(day, prayer, dayProgress[prayer])}
-                          className={`flex flex-col items-center p-2 rounded-lg transition-all duration-200 ${
-                            dayProgress[prayer]
-                              ? 'bg-purple-600 text-white shadow-md transform scale-105'
-                              : 'bg-slate-100 text-slate-600 hover:bg-purple-100'
-                          }`}
-                        >
-                          <CheckCircle2 className={`w-5 h-5 mb-1 ${dayProgress[prayer] ? 'animate-bounce' : ''}`} />
-                          <span className="text-xs font-medium capitalize">{t(prayer, language)}</span>
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Quran & Taraweeh */}
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleToggle(day, 'quran', dayProgress.quran)}
-                        className={`flex-1 flex items-center justify-center gap-2 p-2 rounded-lg transition-all duration-200 ${
-                          dayProgress.quran
-                            ? 'bg-emerald-600 text-white shadow-md'
-                            : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        }`}
-                      >
-                        <BookOpen className={`w-4 h-4 ${dayProgress.quran ? 'animate-pulse' : ''}`} />
-                        <span className="text-sm font-medium">{t('quran', language)}</span>
-                      </button>
-                      <button
-                        onClick={() => handleToggle(day, 'taraweeh', dayProgress.taraweeh)}
-                        className={`flex-1 flex items-center justify-center gap-2 p-2 rounded-lg transition-all duration-200 ${
-                          dayProgress.taraweeh
-                            ? 'bg-amber-500 text-white shadow-md'
-                            : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-                        }`}
-                      >
-                        <Moon className={`w-4 h-4 ${dayProgress.taraweeh ? 'animate-pulse' : ''}`} />
-                        <span className="text-sm font-medium">{t('taraweeh', language)}</span>
-                      </button>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          </>
-        )}
+                    <BookOpen className={`w-3 h-3 ${dayProgress.quran ? 'animate-pulse' : ''}`} />
+                    <span className="text-xs font-medium">{t('quran', language)}</span>
+                  </button>
+                  <button
+                    onClick={() => handleToggle(day, 'taraweeh', dayProgress.taraweeh)}
+                    disabled={isFutureDay || (!user && !isCurrentDay)}
+                    className={`flex-1 flex items-center justify-center gap-1 p-1.5 rounded-lg transition-all duration-200 ${
+                      dayProgress.taraweeh
+                        ? 'bg-amber-500 text-white shadow-md'
+                        : isCurrentDay && user
+                          ? 'bg-amber-50 text-amber-700 hover:bg-amber-100 cursor-pointer'
+                          : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                    }`}
+                  >
+                    <Moon className={`w-3 h-3 ${dayProgress.taraweeh ? 'animate-pulse' : ''}`} />
+                    <span className="text-xs font-medium">{t('taraweeh', language)}</span>
+                  </button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
       </div>
       
       <Footer />

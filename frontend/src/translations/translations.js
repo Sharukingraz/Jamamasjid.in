@@ -58,6 +58,10 @@ export const translations = {
     noUsersYet: 'No users have started tracking yet',
     totalPrayers: 'Total Prayers',
     daysTracked: 'Days Tracked',
+    thirtyDayChallengeTracker: '30 Day Challenge Tracker',
+    today: 'Today',
+    onlyCurrentDayAllowed: 'You can only mark prayers for today',
+    viewChallengeTracker: '30 Day Challenge Tracker',
     
     // Admin
     adminLogin: 'Admin Login',
@@ -298,6 +302,10 @@ export const translations = {
     noUsersYet: 'ابھی تک کسی صارف نے ٹریکنگ شروع نہیں کی',
     totalPrayers: 'کل نمازیں',
     daysTracked: 'دن ٹریک کیے گئے',
+    thirtyDayChallengeTracker: '30 دن چیلنج ٹریکر',
+    today: 'آج',
+    onlyCurrentDayAllowed: 'آپ صرف آج کی نمازیں مارک کر سکتے ہیں',
+    viewChallengeTracker: '30 دن چیلنج ٹریکر',
     
     // Admin
     adminLogin: 'ایڈمن لاگ ان',
@@ -538,6 +546,10 @@ export const translations = {
     noUsersYet: 'अभी तक किसी उपयोगकर्ता ने ट्रैकिंग शुरू नहीं की',
     totalPrayers: 'कुल नमाज़ें',
     daysTracked: 'दिन ट्रैक किए गए',
+    thirtyDayChallengeTracker: '30 दिन चैलेंज ट्रैकर',
+    today: 'आज',
+    onlyCurrentDayAllowed: 'आप केवल आज की नमाज़ें मार्क कर सकते हैं',
+    viewChallengeTracker: '30 दिन चैलेंज ट्रैकर',
     
     // Admin
     adminLogin: 'एडमिन लॉगिन',
