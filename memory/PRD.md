@@ -40,7 +40,9 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
    - Progress stats (total prayers, Quran days, Taraweeh days)
    - Admin panel shows all user progress
 6. **Salah Commitment Registration** - Form with Admin approval workflow
-7. **UPI Donation Modal** - Admin-configurable UPI ID for ₹10 donations
+7. **UPI Donation Modal** - Admin-configurable UPI ID and QR code for ₹10 donations
+   - **Donation Details Form** - After QR scan, users submit Name, Phone, Address, Amount, UTR number
+   - **Admin Donation Records Tab** - View all donations with Accept/Reject/Pending status management
 8. **Mobile Menu** - Quran Class, Halaqah, Meeting Room, WhatsApp links
 9. **Masjid Gallery** - Public gallery page + Admin upload interface
 10. **Committee/Youth Group** - 21-member management with rank, phone, experience
@@ -66,6 +68,10 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
 - `POST /api/registrations` - Salah commitment registration
 - `GET /api/registrations` - Admin view registrations
 - `PUT /api/registrations/{id}/status` - Update registration status
+- `POST /api/donations` - Submit donation details (public)
+- `GET /api/admin/donations` - Admin view all donation records
+- `PUT /api/admin/donations/{id}/status` - Update donation status (Accept/Reject/Pending)
+- `DELETE /api/admin/donations/{id}` - Delete donation record
 
 ## Backlog / Future Tasks
 
