@@ -134,9 +134,9 @@ const HeroSlider = () => {
           </Button>
 
           <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
-            {slides.map((_, index) => (
+            {slides.map((slide, index) => (
               <button
-                key={index}
+                key={slide.id || `slide-${index}`}
                 data-testid={`slider-dot-${index}`}
                 onClick={() => {
                   setCurrentSlide(index);

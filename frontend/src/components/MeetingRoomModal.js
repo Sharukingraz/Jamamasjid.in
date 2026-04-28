@@ -10,8 +10,9 @@ const MeetingRoomModal = ({ isOpen, onClose }) => {
   const { language } = useLanguage();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const ZOOM_LINK = "https://zoom.us/j/your-meeting-id"; // Replace with actual Zoom link
-  const MEETING_PASSWORD = "salah2024"; // Change this password as needed
+  // Use environment variables for sensitive data
+  const ZOOM_LINK = process.env.REACT_APP_ZOOM_LINK || "https://zoom.us/j/your-meeting-id";
+  const MEETING_PASSWORD = process.env.REACT_APP_MEETING_PASSWORD || "salah2024";
 
   const handleSubmit = (e) => {
     e.preventDefault();

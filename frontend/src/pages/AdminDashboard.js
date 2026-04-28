@@ -102,7 +102,8 @@ const AdminDashboard = () => {
     fetchUPISettings();
     fetchSalahProgress();
     fetchDonations();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigate]);
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem('adminToken');

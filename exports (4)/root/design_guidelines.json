@@ -1,0 +1,148 @@
+{
+  "identity": {
+    "name": "Khorad Masjid Portal",
+    "persona": "Modern Spiritual Minimalist",
+    "tone": "Peaceful, Community-Centric, Elegant, Sacred",
+    "aesthetic": "Modern Islamic Architecture - Clean lines, Geometric patterns, Light & Air"
+  },
+  "typography": {
+    "primary_font": "Outfit",
+    "secondary_font": "Amiri",
+    "font_imports": [
+      "https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap"
+    ],
+    "usage": {
+      "headings": "font-serif (Amiri) - Use for Surah quotes, Bismillah, and Section Headers",
+      "body": "font-sans (Outfit) - Use for all UI text, times, and descriptions",
+      "scaling": {
+        "h1": "text-4xl md:text-6xl font-bold tracking-tight",
+        "h2": "text-3xl md:text-5xl font-semibold text-emerald-900",
+        "h3": "text-xl md:text-2xl font-medium text-emerald-800"
+      }
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "main": "#047857",
+        "light": "#34D399",
+        "dark": "#064E3B",
+        "description": "Emerald Green - Represents nature and paradise"
+      },
+      "secondary": {
+        "main": "#D97706",
+        "light": "#FBBF24",
+        "description": "Warm Gold - Represents light and divinity"
+      },
+      "neutral": {
+        "background": "#F8FAF C",
+        "surface": "#FFFFFF",
+        "text_primary": "#0F172A",
+        "text_secondary": "#475569",
+        "border": "#E2E8F0"
+      },
+      "accent": {
+        "ramzan": "#7C3AED",
+        "error": "#EF4444",
+        "success": "#10B981"
+      }
+    },
+    "theme_strategy": "Light Mode Primary. Use 'Emerald' as the brand anchor. Gold for highlights only (borders, active states).",
+    "gradients": {
+      "hero_overlay": "bg-gradient-to-t from-emerald-900/90 via-emerald-900/40 to-transparent",
+      "card_hover": "hover:bg-gradient-to-br hover:from-white hover:to-emerald-50"
+    }
+  },
+  "layout_strategies": {
+    "home_page": {
+      "type": "Bento Grid Hybrid",
+      "structure": [
+        "Hero Slider (Full Width) - Immersive Mosque Photos",
+        "Prayer Times (Floating Card/Bar) - Overlapping Hero or immediately below",
+        "Feature Grid (Donation, Announcements, Ramzan Tracker)",
+        "Footer - Simple with Location"
+      ]
+    },
+    "prayer_times": {
+      "style": "Vertical List or Horizontal Scroll on Mobile",
+      "highlight": "Next Prayer must pulse or have a distinct 'Active' border (Gold)"
+    },
+    "ramzan_tracker": {
+      "style": "Gamified Progress Map",
+      "interaction": "Click to mark 'Fasted' or 'Prayed'. Visual feedback is crucial (Confetti or Green Check)"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-emerald-700 hover:bg-emerald-800 text-white rounded-full px-8 py-3 font-sans transition-all shadow-lg hover:shadow-emerald-200",
+      "secondary": "border-2 border-emerald-700 text-emerald-700 hover:bg-emerald-50 rounded-full px-8 py-3",
+      "ghost": "text-emerald-800 hover:bg-emerald-50/50 rounded-lg"
+    },
+    "cards": {
+      "base": "bg-white rounded-2xl shadow-sm border border-slate-100 p-6 transition-all hover:shadow-md",
+      "glass": "bg-white/80 backdrop-blur-md border border-white/20 shadow-xl"
+    },
+    "inputs": {
+      "style": "bg-slate-50 border-slate-200 focus:border-emerald-500 focus:ring-emerald-500 rounded-xl"
+    },
+    "slider": {
+      "type": "Auto-playing Carousel",
+      "transition": "Fade or Slide",
+      "overlay": "Must have text overlay for Announcements/Hadith"
+    }
+  },
+  "visual_enhancers": {
+    "patterns": {
+      "geometric": "Use SVG Islamic patterns as low-opacity (5%) background textures on 'Page Backgrounds' or 'Card Headers'.",
+      "border": "Use a double border (Thin Gold line inside a Thick Emerald border) for special sections."
+    },
+    "icons": {
+      "library": "phosphor-icons (Duotone or Regular)",
+      "style": "text-emerald-600 w-6 h-6"
+    },
+    "motion": {
+      "page_load": "fade-in-up duration-700",
+      "hover": "scale-[1.02] duration-300 ease-out"
+    }
+  },
+  "assets": {
+    "images": {
+      "hero_slider": [
+        {
+          "url": "https://images.unsplash.com/photo-1761639935368-d9296b82ace4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBtb3NxdWUlMjBhcmNoaXRlY3R1cmUlMjBpbnRlcmlvciUyMGxpZ2h0aW5nfGVufDB8fHx8MTc3MjY3ODUxNXww&ixlib=rb-4.1.0&q=85",
+          "alt": "Grand Mosque Interior",
+          "position": "Hero Slide 1"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1761639935129-4e2ebf652a4c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBtb3NxdWUlMjBhcmNoaXRlY3R1cmUlMjBpbnRlcmlvciUyMGxpZ2h0aW5nfGVufDB8fHx8MTc3MjY3ODUxNXww&ixlib=rb-4.1.0&q=85",
+          "alt": "Geometric Ceiling",
+          "position": "Hero Slide 2"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1768152860286-15fa04f4b1a1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBtb3NxdWUlMjBhcmNoaXRlY3R1cmUlMjBpbnRlcmlvciUyMGxpZ2h0aW5nfGVufDB8fHx8MTc3MjY3ODUxNXww&ixlib=rb-4.1.0&q=85",
+          "alt": "Prayer Carpet",
+          "position": "Hero Slide 3"
+        }
+      ],
+      "backgrounds": {
+        "pattern_overlay": "https://images.unsplash.com/photo-1739994885957-add0b729f051?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwzfHxpc2xhbWljJTIwZ2VvbWV0cmljJTIwcGF0dGVybiUyMGJhY2tncm91bmQlMjBtaW5pbWFsJTIwZ29sZCUyMGdyZWVufGVufDB8fHx8MTc3MjY3ODUxNnww&ixlib=rb-4.1.0&q=85",
+        "card_bg": "https://images.unsplash.com/photo-1739478469748-4e398476c099?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwxfHxpc2xhbWljJTIwZ2VvbWV0cmljJTIwcGF0dGVybiUyMGJhY2tncm91bmQlMjBtaW5pbWFsJTIwZ29sZCUyMGdyZWVufGVufDB8fHx8MTc3MjY3ODUxNnww&ixlib=rb-4.1.0&q=85"
+      }
+    }
+  },
+  "accessibility": {
+    "contrast": "Ensure Gold text is only used on Dark Emerald backgrounds. On White, use Dark Goldenrod.",
+    "labels": "All prayer times must have aria-labels.",
+    "reduced_motion": "Disable slider auto-play if prefers-reduced-motion is true."
+  },
+  "instructions_to_main_agent": [
+    "1. Setup: Install 'lucide-react' (default) or 'phosphor-icons' for icons.",
+    "2. Theme: Configure tailwind.config.js to include the Emerald/Gold palette.",
+    "3. Structure: Create a Layout wrapper that includes the Navbar (Logo Left, Menu Right) and Footer.",
+    "4. Features: Prioritize the 'Prayer Times' component. It needs to read from an API/JSON but for MVP allow Admin to edit it.",
+    "5. Admin: Create a protected route '/admin' with a simple Dashboard to edit Slider Images and Prayer Times.",
+    "6. Ramzan: Create a '/ramzan' page with a 30-day grid. Each cell is a day. Users can click to toggle status (stored in local storage for MVP, or backend if Auth is ready).",
+    "7. Mobile: Ensure the Slider is touch-swipeable.",
+    "8. IMPORTANT: Do not use 'Inter' font. Use 'Outfit' for a friendly modern look."
+  ]
+}

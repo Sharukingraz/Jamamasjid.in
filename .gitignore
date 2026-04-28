@@ -85,3 +85,14 @@ exports
 archive
 (1).zip
 archive.zip
+-e 
+# Environment and credential files
+.env
+.env.*
+*.env
+credentials.json
+*.pem
+*.key
+.credentials
+(4)/root/archive.zip
+(2).zip
