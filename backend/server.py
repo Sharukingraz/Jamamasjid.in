@@ -197,6 +197,30 @@ class DonationCreate(BaseModel):
 class DonationStatusUpdate(BaseModel):
     status: str  # pending, accepted, rejected
 
+# Donation Analytics Models (for pie chart)
+class DonationAnalytics(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    month: int  # 1-12
+    year: int  # 2025+
+    total_donation_received: float = 0
+    masjid_expense: float = 0
+    masjid_maintenance: float = 0
+    sadaqah: float = 0
+    zakat_fund: float = 0
+    event_expense: float = 0
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DonationAnalyticsCreate(BaseModel):
+    month: int
+    year: int
+    total_donation_received: float = 0
+    masjid_expense: float = 0
+    masjid_maintenance: float = 0
+    sadaqah: float = 0
+    zakat_fund: float = 0
+    event_expense: float = 0
+
 # Google Auth User Models
 class GoogleUser(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -928,6 +952,62 @@ async def delete_donation(donation_id: str, username: str = Depends(verify_token
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Donation not found")
     return {"message": "Donation deleted successfully"}
+
+# Donation Analytics endpoints
+@api_router.get("/donation-analytics")
+async def get_donation_analytics(month: int, year: int):
+    """Public: Get donation analytics for a specific month/year"""
+    analytics = await db.donation_analytics.find_one(
+        {"month": month, "year": year},
+        {"_id": 0}
+    )
+    if not analytics:
+        # Return empty data structure
+        return {
+            "month": month,
+            "year": year,
+            "total_donation_received": 0,
+            "masjid_expense": 0,
+            "masjid_maintenance": 0,
+            "sadaqah": 0,
+            "zakat_fund": 0,
+            "event_expense": 0
+        }
+    return analytics
+
+@api_router.get("/admin/donation-analytics")
+async def get_all_donation_analytics(username: str = Depends(verify_token)):
+    """Admin: Get all donation analytics records"""
+    analytics = await db.donation_analytics.find({}, {"_id": 0}).sort([("year", -1), ("month", -1)]).to_list(100)
+    return analytics
+
+@api_router.post("/admin/donation-analytics")
+async def save_donation_analytics(data: DonationAnalyticsCreate, username: str = Depends(verify_token)):
+    """Admin: Save or update donation analytics for a month/year"""
+    existing = await db.donation_analytics.find_one({"month": data.month, "year": data.year})
+    
+    if existing:
+        # Update existing record
+        await db.donation_analytics.update_one(
+            {"month": data.month, "year": data.year},
+            {"$set": {
+                "total_donation_received": data.total_donation_received,
+                "masjid_expense": data.masjid_expense,
+                "masjid_maintenance": data.masjid_maintenance,
+                "sadaqah": data.sadaqah,
+                "zakat_fund": data.zakat_fund,
+                "event_expense": data.event_expense,
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        return {"message": "Donation analytics updated successfully"}
+    else:
+        # Create new record
+        new_analytics = DonationAnalytics(**data.model_dump())
+        doc = new_analytics.model_dump()
+        doc['updated_at'] = doc['updated_at'].isoformat()
+        await db.donation_analytics.insert_one(doc)
+        return {"message": "Donation analytics created successfully"}
 
 # Admin endpoint to view all user progress
 @api_router.get("/admin/salah-progress")

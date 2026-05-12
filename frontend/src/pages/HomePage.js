@@ -4,7 +4,9 @@ import { Clock, MapPin, Heart } from "lucide-react";
 import HeroSlider from "../components/HeroSlider";
 import PrayerTimes from "../components/PrayerTimes";
 import DonationSection from "../components/DonationSection";
+import DonationAnalyticsSection from "../components/DonationAnalyticsSection";
 import SalahSection from "../components/SalahSection";
+import IslamicGameZone from "../components/IslamicGameZone";
 import UrgentMessageBanner from "../components/UrgentMessageBanner";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
@@ -24,7 +26,9 @@ const HomePage = () => {
       
       <div className="container mx-auto px-4 py-16 space-y-12">
         <DonationSection />
+        <DonationAnalyticsSection />
         <SalahSection />
+        <IslamicGameZone />
       </div>
       
       <Footer />

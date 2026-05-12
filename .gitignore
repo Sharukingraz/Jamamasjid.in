@@ -96,3 +96,5 @@ credentials.json
 .credentials
 (4)/root/archive.zip
 (2).zip
+frontend/node_modules/.cache/default-development/1.pack
+frontend/node_modules/.cache/default-development/1.pack

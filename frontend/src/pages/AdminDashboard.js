@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle, IndianRupee, Calendar } from "lucide-react";
+import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle, IndianRupee, Calendar, BarChart3 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { toast } from "sonner";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
@@ -84,6 +85,18 @@ const AdminDashboard = () => {
 
   // Donations state
   const [donations, setDonations] = useState([]);
+
+  // Donation Analytics state
+  const [analyticsMonth, setAnalyticsMonth] = useState(new Date().getMonth() + 1);
+  const [analyticsYear, setAnalyticsYear] = useState(new Date().getFullYear());
+  const [analyticsData, setAnalyticsData] = useState({
+    total_donation_received: 0,
+    masjid_expense: 0,
+    masjid_maintenance: 0,
+    sadaqah: 0,
+    zakat_fund: 0,
+    event_expense: 0
+  });
 
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
@@ -584,6 +597,37 @@ const AdminDashboard = () => {
     }
   };
 
+  // Donation Analytics functions
+  const fetchDonationAnalytics = async (month, year) => {
+    try {
+      const response = await axios.get(`${API}/donation-analytics?month=${month}&year=${year}`);
+      setAnalyticsData({
+        total_donation_received: response.data.total_donation_received || 0,
+        masjid_expense: response.data.masjid_expense || 0,
+        masjid_maintenance: response.data.masjid_maintenance || 0,
+        sadaqah: response.data.sadaqah || 0,
+        zakat_fund: response.data.zakat_fund || 0,
+        event_expense: response.data.event_expense || 0
+      });
+    } catch (error) {
+      console.error('Error fetching donation analytics:', error);
+    }
+  };
+
+  const saveDonationAnalytics = async () => {
+    try {
+      await axios.post(`${API}/admin/donation-analytics`, {
+        month: analyticsMonth,
+        year: analyticsYear,
+        ...analyticsData
+      }, getAuthHeaders());
+      toast.success(t('analyticsSaved', language));
+    } catch (error) {
+      console.error('Error saving donation analytics:', error);
+      toast.error('Failed to save analytics');
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin/login');
@@ -620,6 +664,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="imam" className="flex-shrink-0">{t('imam', language)}</TabsTrigger>
             <TabsTrigger value="registrations" className="flex-shrink-0">{t('registrations', language)}</TabsTrigger>
             <TabsTrigger value="donations" className="flex-shrink-0">{t('donationRecords', language)}</TabsTrigger>
+            <TabsTrigger value="donation-analytics" className="flex-shrink-0">{t('donationAnalytics', language)}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="urgent-message">
@@ -1751,6 +1796,190 @@ const AdminDashboard = () => {
                     ))
                   )}
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="donation-analytics">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5 text-emerald-700" />
+                  {t('donationAnalytics', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <p className="text-sm text-slate-600">{t('manageFinancialData', language)}</p>
+                
+                {/* Month/Year Selector */}
+                <div className="flex gap-4 items-end">
+                  <div className="flex-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('selectMonth', language)}</label>
+                    <Select 
+                      value={analyticsMonth.toString()} 
+                      onValueChange={(v) => {
+                        setAnalyticsMonth(parseInt(v));
+                        fetchDonationAnalytics(parseInt(v), analyticsYear);
+                      }}
+                    >
+                      <SelectTrigger data-testid="admin-analytics-month">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">{t('january', language)}</SelectItem>
+                        <SelectItem value="2">{t('february', language)}</SelectItem>
+                        <SelectItem value="3">{t('march', language)}</SelectItem>
+                        <SelectItem value="4">{t('april', language)}</SelectItem>
+                        <SelectItem value="5">{t('may', language)}</SelectItem>
+                        <SelectItem value="6">{t('june', language)}</SelectItem>
+                        <SelectItem value="7">{t('july', language)}</SelectItem>
+                        <SelectItem value="8">{t('august', language)}</SelectItem>
+                        <SelectItem value="9">{t('september', language)}</SelectItem>
+                        <SelectItem value="10">{t('october', language)}</SelectItem>
+                        <SelectItem value="11">{t('november', language)}</SelectItem>
+                        <SelectItem value="12">{t('december', language)}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="w-32">
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('year', language)}</label>
+                    <Select 
+                      value={analyticsYear.toString()} 
+                      onValueChange={(v) => {
+                        setAnalyticsYear(parseInt(v));
+                        fetchDonationAnalytics(analyticsMonth, parseInt(v));
+                      }}
+                    >
+                      <SelectTrigger data-testid="admin-analytics-year">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[2025, 2026, 2027, 2028, 2029, 2030].map(year => (
+                          <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button 
+                    onClick={() => fetchDonationAnalytics(analyticsMonth, analyticsYear)}
+                    variant="outline"
+                    className="border-emerald-300 text-emerald-700"
+                  >
+                    {t('loadData', language)}
+                  </Button>
+                </div>
+
+                {/* Financial Data Inputs */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-slate-700">
+                      {t('totalDonationReceived', language)} (₹)
+                    </label>
+                    <Input
+                      data-testid="analytics-total-donation"
+                      type="number"
+                      value={analyticsData.total_donation_received}
+                      onChange={(e) => setAnalyticsData({...analyticsData, total_donation_received: parseFloat(e.target.value) || 0})}
+                      placeholder="0"
+                      className="text-right"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-slate-700">
+                      {t('masjidExpense', language)} (₹)
+                    </label>
+                    <Input
+                      data-testid="analytics-masjid-expense"
+                      type="number"
+                      value={analyticsData.masjid_expense}
+                      onChange={(e) => setAnalyticsData({...analyticsData, masjid_expense: parseFloat(e.target.value) || 0})}
+                      placeholder="0"
+                      className="text-right"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-slate-700">
+                      {t('masjidMaintenance', language)} (₹)
+                    </label>
+                    <Input
+                      data-testid="analytics-masjid-maintenance"
+                      type="number"
+                      value={analyticsData.masjid_maintenance}
+                      onChange={(e) => setAnalyticsData({...analyticsData, masjid_maintenance: parseFloat(e.target.value) || 0})}
+                      placeholder="0"
+                      className="text-right"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-slate-700">
+                      {t('sadaqah', language)} (₹)
+                    </label>
+                    <Input
+                      data-testid="analytics-sadaqah"
+                      type="number"
+                      value={analyticsData.sadaqah}
+                      onChange={(e) => setAnalyticsData({...analyticsData, sadaqah: parseFloat(e.target.value) || 0})}
+                      placeholder="0"
+                      className="text-right"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-slate-700">
+                      {t('zakatFund', language)} (₹)
+                    </label>
+                    <Input
+                      data-testid="analytics-zakat-fund"
+                      type="number"
+                      value={analyticsData.zakat_fund}
+                      onChange={(e) => setAnalyticsData({...analyticsData, zakat_fund: parseFloat(e.target.value) || 0})}
+                      placeholder="0"
+                      className="text-right"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-slate-700">
+                      {t('eventExpense', language)} (₹)
+                    </label>
+                    <Input
+                      data-testid="analytics-event-expense"
+                      type="number"
+                      value={analyticsData.event_expense}
+                      onChange={(e) => setAnalyticsData({...analyticsData, event_expense: parseFloat(e.target.value) || 0})}
+                      placeholder="0"
+                      className="text-right"
+                    />
+                  </div>
+                </div>
+
+                {/* Total Summary */}
+                <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-200">
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium text-emerald-800">{t('totalForMonth', language)}</span>
+                    <span className="text-2xl font-bold text-emerald-900">
+                      ₹{(
+                        analyticsData.total_donation_received +
+                        analyticsData.masjid_expense +
+                        analyticsData.masjid_maintenance +
+                        analyticsData.sadaqah +
+                        analyticsData.zakat_fund +
+                        analyticsData.event_expense
+                      ).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                </div>
+
+                <Button 
+                  data-testid="save-analytics-button"
+                  onClick={saveDonationAnalytics}
+                  className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-6"
+                >
+                  {t('saveAnalytics', language)}
+                </Button>
               </CardContent>
             </Card>
           </TabsContent>

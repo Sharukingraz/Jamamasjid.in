@@ -47,6 +47,12 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
    - **Admin Donation Records Tab** - View all donations with Accept/Reject/Pending status management
    - **Source Tracking** - Admin can see if donation came from "Imdaad (Support Masjid)" or "₹10 Website Maintenance"
 8. **Imdaad Donation** - Homepage "Support Our Masjid" section with flexible donation amount
+9. **Donation Analytics Dashboard** - Pie chart showing masjid finances
+   - Month/Year selector (2025 onwards)
+   - 6 fixed categories: Total Donation Received, Masjid Expense, Masjid Maintenance, Sadaqah, Zakat Fund, Event Expense
+   - All amounts in Indian Rupees (₹)
+   - Admin can manage data from Admin Panel
+10. **Islamic Game Zone** - Coming soon placeholder after 30 Days Salah Challenge
 8. **Mobile Menu** - Quran Class, Halaqah, Meeting Room, WhatsApp links
 9. **Masjid Gallery** - Public gallery page + Admin upload interface
 10. **Committee/Youth Group** - 21-member management with rank, phone, experience
