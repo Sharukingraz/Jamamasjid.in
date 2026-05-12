@@ -362,7 +362,8 @@ export const translations = {
     active: 'Active',
     inactive: 'Inactive',
     save: 'Save',
-    cancel: 'Cancel'
+    cancel: 'Cancel',
+    helpDesk: 'Help Desk'
   },
   ur: {
     // Navbar
@@ -696,6 +697,7 @@ export const translations = {
     inactive: 'غیر فعال',
     save: 'محفوظ کریں',
     cancel: 'منسوخ کریں',
+    helpDesk: 'ہیلپ ڈیسک',
     amount: 'رقم',
     utrNumber: 'UTR/ٹرانزیکشن نمبر',
     enterUTRNumber: 'UTR/ٹرانزیکشن نمبر درج کریں',
@@ -1029,6 +1031,7 @@ export const translations = {
     inactive: 'निष्क्रिय',
     save: 'सहेजें',
     cancel: 'रद्द करें',
+    helpDesk: 'हेल्प डेस्क',
     enterUrgentMessage: 'यहां अत्यावश्यक संदेश दर्ज करें...',
     showUrgentMessage: 'होमपेज पर संदेश दिखाएं',
     updateUrgentMessage: 'संदेश अपडेट करें',

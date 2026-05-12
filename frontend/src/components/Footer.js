@@ -127,6 +127,22 @@ const Footer = () => {
             </div>
           </div>
 
+          {/* Help Desk Section */}
+          <div className="bg-emerald-800/50 p-4 rounded-xl flex flex-col md:flex-row items-center justify-center gap-4">
+            <div className="flex items-center gap-2">
+              <Mail className="w-5 h-5 text-amber-400" />
+              <span className="font-semibold text-amber-400">{t('helpDesk', language)}:</span>
+            </div>
+            <a 
+              href="mailto:jamamasjidkhorad@gmail.com"
+              data-testid="helpdesk-email"
+              className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-emerald-900 px-4 py-2 rounded-full font-semibold transition-all hover:scale-105"
+            >
+              <Mail className="w-4 h-4" />
+              jamamasjidkhorad@gmail.com
+            </a>
+          </div>
+
           {/* Top Section */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex items-center gap-2">
