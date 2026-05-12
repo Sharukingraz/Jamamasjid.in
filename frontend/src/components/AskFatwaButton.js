@@ -55,7 +55,7 @@ const AskFatwaButton = () => {
       <button
         data-testid="ask-fatwa-button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-24 right-6 z-50 group"
+        className="fixed bottom-6 right-6 z-50 group"
       >
         <div className="relative">
           {/* Glow effect */}
