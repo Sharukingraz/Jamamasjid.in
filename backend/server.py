@@ -273,6 +273,22 @@ class UserSession(BaseModel):
     expires_at: datetime
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+# Fatwa Question Model
+class FatwaQuestion(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    email: str = ""
+    question: str
+    status: str = "pending"  # pending, answered
+    answer: str = ""
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class FatwaQuestionCreate(BaseModel):
+    name: str
+    email: str = ""
+    question: str
+
 # Salah Challenge Models
 class SalahProgress(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -1201,6 +1217,41 @@ async def delete_daily_quote(quote_id: str, username: str = Depends(verify_token
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Quote not found")
     return {"message": "Quote deleted successfully"}
+
+# Fatwa Question endpoints
+@api_router.post("/fatwa-questions")
+async def submit_fatwa_question(data: FatwaQuestionCreate):
+    """Public: Submit a fatwa question"""
+    new_question = FatwaQuestion(**data.model_dump())
+    doc = new_question.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.fatwa_questions.insert_one(doc)
+    return {"message": "Question submitted successfully", "id": new_question.id}
+
+@api_router.get("/admin/fatwa-questions")
+async def get_all_fatwa_questions(username: str = Depends(verify_token)):
+    """Admin: Get all fatwa questions"""
+    questions = await db.fatwa_questions.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return questions
+
+@api_router.put("/admin/fatwa-questions/{question_id}")
+async def update_fatwa_question(question_id: str, status: str, answer: str = "", username: str = Depends(verify_token)):
+    """Admin: Update fatwa question status and answer"""
+    result = await db.fatwa_questions.update_one(
+        {"id": question_id},
+        {"$set": {"status": status, "answer": answer}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return {"message": "Question updated successfully"}
+
+@api_router.delete("/admin/fatwa-questions/{question_id}")
+async def delete_fatwa_question(question_id: str, username: str = Depends(verify_token)):
+    """Admin: Delete a fatwa question"""
+    result = await db.fatwa_questions.delete_one({"id": question_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return {"message": "Question deleted successfully"}
 
 # Include the router in the main app (must be after all endpoint definitions)
 app.include_router(api_router)

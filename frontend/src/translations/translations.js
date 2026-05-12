@@ -363,7 +363,18 @@ export const translations = {
     inactive: 'Inactive',
     save: 'Save',
     cancel: 'Cancel',
-    helpDesk: 'Help Desk'
+    helpDesk: 'Help Desk',
+    
+    // Ask Fatwa
+    askFatwa: 'Ask Fatwa',
+    fatwaDescription: 'Submit your Islamic question to our scholars',
+    yourQuestion: 'Your Question',
+    enterYourQuestion: 'Type your question here...',
+    submitQuestion: 'Submit Question',
+    questionReceived: 'Question Received!',
+    fatwaResponseMessage: 'Our scholars will review your question and respond soon. JazakAllah Khair!',
+    fatwaSubmitted: 'Your question has been submitted successfully!',
+    fatwaSubmitError: 'Failed to submit question. Please try again.'
   },
   ur: {
     // Navbar
@@ -698,6 +709,17 @@ export const translations = {
     save: 'محفوظ کریں',
     cancel: 'منسوخ کریں',
     helpDesk: 'ہیلپ ڈیسک',
+    
+    // Ask Fatwa
+    askFatwa: 'فتویٰ پوچھیں',
+    fatwaDescription: 'اپنا اسلامی سوال ہمارے علماء کو بھیجیں',
+    yourQuestion: 'آپ کا سوال',
+    enterYourQuestion: 'یہاں اپنا سوال لکھیں...',
+    submitQuestion: 'سوال بھیجیں',
+    questionReceived: 'سوال موصول!',
+    fatwaResponseMessage: 'ہمارے علماء آپ کے سوال کا جائزہ لیں گے اور جلد جواب دیں گے۔ جزاک اللہ خیر!',
+    fatwaSubmitted: 'آپ کا سوال کامیابی سے جمع ہو گیا!',
+    fatwaSubmitError: 'سوال جمع کرنے میں ناکامی۔ دوبارہ کوشش کریں۔',
     amount: 'رقم',
     utrNumber: 'UTR/ٹرانزیکشن نمبر',
     enterUTRNumber: 'UTR/ٹرانزیکشن نمبر درج کریں',
@@ -1032,6 +1054,17 @@ export const translations = {
     save: 'सहेजें',
     cancel: 'रद्द करें',
     helpDesk: 'हेल्प डेस्क',
+    
+    // Ask Fatwa
+    askFatwa: 'फतवा पूछें',
+    fatwaDescription: 'अपना इस्लामी सवाल हमारे विद्वानों को भेजें',
+    yourQuestion: 'आपका सवाल',
+    enterYourQuestion: 'यहां अपना सवाल लिखें...',
+    submitQuestion: 'सवाल भेजें',
+    questionReceived: 'सवाल मिल गया!',
+    fatwaResponseMessage: 'हमारे विद्वान आपके सवाल की समीक्षा करेंगे और जल्द जवाब देंगे। जज़ाकल्लाह खैर!',
+    fatwaSubmitted: 'आपका सवाल सफलतापूर्वक जमा हो गया!',
+    fatwaSubmitError: 'सवाल जमा करने में विफल। कृपया पुनः प्रयास करें।',
     enterUrgentMessage: 'यहां अत्यावश्यक संदेश दर्ज करें...',
     showUrgentMessage: 'होमपेज पर संदेश दिखाएं',
     updateUrgentMessage: 'संदेश अपडेट करें',

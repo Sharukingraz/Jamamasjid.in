@@ -9,6 +9,7 @@ import CommitteePage from "./pages/CommitteePage";
 import ImamPage from "./pages/ImamPage";
 import AboutMasjidPage from "./pages/AboutMasjidPage";
 import AuthCallback from "./components/AuthCallback";
+import AskFatwaButton from "./components/AskFatwaButton";
 import { Toaster } from "./components/ui/sonner";
 import { LanguageProvider } from "./context/LanguageContext";
 import LanguageModal from "./components/LanguageModal";
@@ -43,6 +44,7 @@ function App() {
           <AppRouter />
         </BrowserRouter>
         <LanguageModal />
+        <AskFatwaButton />
         <Toaster />
       </div>
     </LanguageProvider>
