@@ -57,6 +57,12 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
     - Email validation and duplicate check
     - Admin can view and manage all subscribers
 12. **Visitor Counter** - Tracks and displays total website visits in footer and admin panel
+13. **Daily Motivation Quotes** - Islamic quotes with Prophet ﷺ sayings and reminders
+    - Beautiful maroon/burgundy box between Prayer Times and Support Our Masjid
+    - Shows English quote + Urdu translation
+    - Source attribution (e.g., "Islamic Reminder")
+    - Navigation arrows if multiple quotes
+    - Admin can add, edit, delete, and reorder quotes
 8. **Mobile Menu** - Quran Class, Halaqah, Meeting Room, WhatsApp links
 9. **Masjid Gallery** - Public gallery page + Admin upload interface
 10. **Committee/Youth Group** - 21-member management with rank, phone, experience

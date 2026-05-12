@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle, IndianRupee, Calendar, BarChart3 } from "lucide-react";
+import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle, IndianRupee, Calendar, BarChart3, MessageSquareQuote } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Textarea } from "../components/ui/textarea";
 import { toast } from "sonner";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
@@ -102,6 +103,17 @@ const AdminDashboard = () => {
   const [subscribers, setSubscribers] = useState([]);
   const [visitorCount, setVisitorCount] = useState(0);
 
+  // Daily Quotes state
+  const [dailyQuotes, setDailyQuotes] = useState([]);
+  const [newQuote, setNewQuote] = useState({
+    quote_english: "",
+    quote_urdu: "",
+    source: "Islamic Reminder",
+    active: true,
+    order: 1
+  });
+  const [editingQuote, setEditingQuote] = useState(null);
+
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
@@ -121,6 +133,7 @@ const AdminDashboard = () => {
     fetchDonations();
     fetchSubscribers();
     fetchVisitorCount();
+    fetchDailyQuotes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
@@ -665,6 +678,69 @@ const AdminDashboard = () => {
     }
   };
 
+  // Daily Quotes functions
+  const fetchDailyQuotes = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/daily-quotes`, getAuthHeaders());
+      setDailyQuotes(response.data);
+    } catch (error) {
+      console.error('Error fetching daily quotes:', error);
+    }
+  };
+
+  const addDailyQuote = async () => {
+    if (!newQuote.quote_english.trim()) {
+      toast.error('Please enter English quote');
+      return;
+    }
+    try {
+      await axios.post(`${API}/admin/daily-quotes`, newQuote, getAuthHeaders());
+      toast.success(t('quoteAdded', language));
+      setNewQuote({
+        quote_english: "",
+        quote_urdu: "",
+        source: "Islamic Reminder",
+        active: true,
+        order: dailyQuotes.length + 1
+      });
+      fetchDailyQuotes();
+    } catch (error) {
+      console.error('Error adding quote:', error);
+      toast.error('Failed to add quote');
+    }
+  };
+
+  const updateDailyQuote = async () => {
+    if (!editingQuote) return;
+    try {
+      await axios.put(`${API}/admin/daily-quotes/${editingQuote.id}`, {
+        quote_english: editingQuote.quote_english,
+        quote_urdu: editingQuote.quote_urdu,
+        source: editingQuote.source,
+        active: editingQuote.active,
+        order: editingQuote.order
+      }, getAuthHeaders());
+      toast.success(t('quoteUpdated', language));
+      setEditingQuote(null);
+      fetchDailyQuotes();
+    } catch (error) {
+      console.error('Error updating quote:', error);
+      toast.error('Failed to update quote');
+    }
+  };
+
+  const deleteDailyQuote = async (quoteId) => {
+    if (!window.confirm('Are you sure you want to delete this quote?')) return;
+    try {
+      await axios.delete(`${API}/admin/daily-quotes/${quoteId}`, getAuthHeaders());
+      toast.success(t('quoteDeleted', language));
+      fetchDailyQuotes();
+    } catch (error) {
+      console.error('Error deleting quote:', error);
+      toast.error('Failed to delete quote');
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin/login');
@@ -703,6 +779,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="donations" className="flex-shrink-0">{t('donationRecords', language)}</TabsTrigger>
             <TabsTrigger value="donation-analytics" className="flex-shrink-0">{t('donationAnalytics', language)}</TabsTrigger>
             <TabsTrigger value="subscribers" className="flex-shrink-0">{t('subscribers', language)}</TabsTrigger>
+            <TabsTrigger value="daily-quotes" className="flex-shrink-0">{t('dailyQuotes', language)}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="urgent-message">
@@ -2074,6 +2151,171 @@ const AdminDashboard = () => {
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="daily-quotes">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageSquareQuote className="w-5 h-5 text-emerald-700" />
+                  {t('dailyQuotes', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <p className="text-sm text-slate-600">{t('manageDailyQuotes', language)}</p>
+
+                {/* Add New Quote Form */}
+                <div className="bg-amber-50 p-4 rounded-lg border border-amber-200 space-y-4">
+                  <h4 className="font-semibold text-amber-900 flex items-center gap-2">
+                    <Plus className="w-4 h-4" />
+                    {t('addNewQuote', language)}
+                  </h4>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('quoteEnglish', language)} *</label>
+                    <Textarea
+                      data-testid="quote-english-input"
+                      value={newQuote.quote_english}
+                      onChange={(e) => setNewQuote({...newQuote, quote_english: e.target.value})}
+                      placeholder="Enter quote in English..."
+                      className="min-h-[80px]"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('quoteUrdu', language)}</label>
+                    <Textarea
+                      data-testid="quote-urdu-input"
+                      value={newQuote.quote_urdu}
+                      onChange={(e) => setNewQuote({...newQuote, quote_urdu: e.target.value})}
+                      placeholder="اردو میں اقتباس درج کریں..."
+                      dir="rtl"
+                      className="min-h-[80px]"
+                    />
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">{t('source', language)}</label>
+                      <Input
+                        data-testid="quote-source-input"
+                        value={newQuote.source}
+                        onChange={(e) => setNewQuote({...newQuote, source: e.target.value})}
+                        placeholder="Islamic Reminder"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">{t('order', language)}</label>
+                      <Input
+                        data-testid="quote-order-input"
+                        type="number"
+                        value={newQuote.order}
+                        onChange={(e) => setNewQuote({...newQuote, order: parseInt(e.target.value) || 1})}
+                        placeholder="1"
+                      />
+                    </div>
+                  </div>
+                  
+                  <Button
+                    data-testid="add-quote-button"
+                    onClick={addDailyQuote}
+                    className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t('addQuote', language)}
+                  </Button>
+                </div>
+
+                {/* Quotes List */}
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-slate-800">{t('existingQuotes', language)} ({dailyQuotes.length})</h4>
+                  
+                  {dailyQuotes.length === 0 ? (
+                    <div className="text-center py-8 text-slate-500">
+                      <MessageSquareQuote className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                      <p>{t('noQuotesYet', language)}</p>
+                    </div>
+                  ) : (
+                    dailyQuotes.map((quote) => (
+                      <div 
+                        key={quote.id}
+                        data-testid={`quote-${quote.id}`}
+                        className={`p-4 rounded-lg border ${quote.active ? 'bg-white border-emerald-200' : 'bg-slate-50 border-slate-200 opacity-60'}`}
+                      >
+                        {editingQuote?.id === quote.id ? (
+                          <div className="space-y-3">
+                            <Textarea
+                              value={editingQuote.quote_english}
+                              onChange={(e) => setEditingQuote({...editingQuote, quote_english: e.target.value})}
+                              className="min-h-[60px]"
+                            />
+                            <Textarea
+                              value={editingQuote.quote_urdu}
+                              onChange={(e) => setEditingQuote({...editingQuote, quote_urdu: e.target.value})}
+                              dir="rtl"
+                              className="min-h-[60px]"
+                            />
+                            <div className="flex gap-2">
+                              <Input
+                                value={editingQuote.source}
+                                onChange={(e) => setEditingQuote({...editingQuote, source: e.target.value})}
+                                placeholder="Source"
+                                className="flex-1"
+                              />
+                              <Input
+                                type="number"
+                                value={editingQuote.order}
+                                onChange={(e) => setEditingQuote({...editingQuote, order: parseInt(e.target.value) || 1})}
+                                className="w-20"
+                              />
+                            </div>
+                            <div className="flex gap-2">
+                              <Button onClick={updateDailyQuote} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                                {t('save', language)}
+                              </Button>
+                              <Button variant="outline" onClick={() => setEditingQuote(null)}>
+                                {t('cancel', language)}
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex justify-between items-start mb-2">
+                              <span className={`px-2 py-0.5 rounded text-xs ${quote.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                                #{quote.order} • {quote.active ? t('active', language) : t('inactive', language)}
+                              </span>
+                              <div className="flex gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setEditingQuote(quote)}
+                                  className="text-blue-600 hover:text-blue-700"
+                                >
+                                  <Edit2 className="w-4 h-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => deleteDailyQuote(quote.id)}
+                                  className="text-red-600 hover:text-red-700"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </div>
+                            <p className="text-slate-800 mb-2 italic">"{quote.quote_english}"</p>
+                            {quote.quote_urdu && (
+                              <p className="text-slate-600 mb-2 text-right" dir="rtl">"{quote.quote_urdu}"</p>
+                            )}
+                            <p className="text-sm text-amber-700">— {quote.source}</p>
+                          </>
+                        )}
                       </div>
                     ))
                   )}

@@ -241,6 +241,24 @@ class EmailSubscription(BaseModel):
 class SubscribeRequest(BaseModel):
     email: str
 
+# Daily Motivation Quote Model
+class DailyQuote(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    quote_english: str
+    quote_urdu: str = ""
+    source: str = "Islamic Reminder"
+    active: bool = True
+    order: int = 1
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DailyQuoteCreate(BaseModel):
+    quote_english: str
+    quote_urdu: str = ""
+    source: str = "Islamic Reminder"
+    active: bool = True
+    order: int = 1
+
 # Visitor Counter Model
 class VisitorCount(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -1142,6 +1160,47 @@ async def get_visitor_count():
     if not counter:
         return {"total_visits": 0}
     return {"total_visits": counter.get("total_visits", 0)}
+
+# Daily Motivation Quote endpoints
+@api_router.get("/daily-quotes")
+async def get_daily_quotes():
+    """Public: Get all active daily quotes"""
+    quotes = await db.daily_quotes.find({"active": True}, {"_id": 0}).sort("order", 1).to_list(100)
+    return quotes
+
+@api_router.get("/admin/daily-quotes")
+async def get_all_daily_quotes(username: str = Depends(verify_token)):
+    """Admin: Get all daily quotes"""
+    quotes = await db.daily_quotes.find({}, {"_id": 0}).sort("order", 1).to_list(100)
+    return quotes
+
+@api_router.post("/admin/daily-quotes")
+async def create_daily_quote(quote: DailyQuoteCreate, username: str = Depends(verify_token)):
+    """Admin: Create a new daily quote"""
+    new_quote = DailyQuote(**quote.model_dump())
+    doc = new_quote.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.daily_quotes.insert_one(doc)
+    return {"message": "Quote created successfully", "id": new_quote.id}
+
+@api_router.put("/admin/daily-quotes/{quote_id}")
+async def update_daily_quote(quote_id: str, quote: DailyQuoteCreate, username: str = Depends(verify_token)):
+    """Admin: Update a daily quote"""
+    result = await db.daily_quotes.update_one(
+        {"id": quote_id},
+        {"$set": quote.model_dump()}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Quote not found")
+    return {"message": "Quote updated successfully"}
+
+@api_router.delete("/admin/daily-quotes/{quote_id}")
+async def delete_daily_quote(quote_id: str, username: str = Depends(verify_token)):
+    """Admin: Delete a daily quote"""
+    result = await db.daily_quotes.delete_one({"id": quote_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Quote not found")
+    return {"message": "Quote deleted successfully"}
 
 # Include the router in the main app (must be after all endpoint definitions)
 app.include_router(api_router)

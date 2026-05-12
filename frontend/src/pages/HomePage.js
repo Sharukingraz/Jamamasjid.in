@@ -3,6 +3,7 @@ import axios from "axios";
 import { Clock, MapPin, Heart } from "lucide-react";
 import HeroSlider from "../components/HeroSlider";
 import PrayerTimes from "../components/PrayerTimes";
+import DailyMotivation from "../components/DailyMotivation";
 import DonationSection from "../components/DonationSection";
 import DonationAnalyticsSection from "../components/DonationAnalyticsSection";
 import SalahSection from "../components/SalahSection";
@@ -24,7 +25,11 @@ const HomePage = () => {
         <PrayerTimes />
       </div>
       
-      <div className="container mx-auto px-4 py-16 space-y-12">
+      <div className="container mx-auto px-4 py-8">
+        <DailyMotivation />
+      </div>
+      
+      <div className="container mx-auto px-4 py-8 space-y-12">
         <DonationSection />
         <DonationAnalyticsSection />
         <SalahSection />
