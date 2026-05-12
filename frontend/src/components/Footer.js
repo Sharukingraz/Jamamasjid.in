@@ -1,24 +1,132 @@
-import { MapPin } from "lucide-react";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { MapPin, Mail, Users, Send, Loader2, CheckCircle } from "lucide-react";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
+import { toast } from "sonner";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const Footer = () => {
   const { language } = useLanguage();
+  const [email, setEmail] = useState("");
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const [visitorCount, setVisitorCount] = useState(0);
+  
   const whatsappGroupLink = "https://chat.whatsapp.com/F08eefsw6AiLrsnUPSwpam?mode=gi_t";
   const googleMapsLink = "https://maps.app.goo.gl/BCL8hyj3opxndt5UA";
   
-  // Social media links - Update these with actual links
+  // Social media links
   const socialLinks = {
     instagram: "https://www.instagram.com/thelunarperspectivee?igsh=bng0dzExdW9zeXdh",
     facebook: "https://facebook.com",
     twitter: "https://twitter.com",
     youtube: "https://youtube.com/@ramshasultankhan?si=VkNnIPx8ygxeG9Yi"
   };
+
+  useEffect(() => {
+    // Track visit and get visitor count
+    trackVisit();
+  }, []);
+
+  const trackVisit = async () => {
+    try {
+      const response = await axios.post(`${API}/track-visit`);
+      setVisitorCount(response.data.total_visits);
+    } catch (error) {
+      // Fallback: just get the count
+      try {
+        const countResponse = await axios.get(`${API}/visitor-count`);
+        setVisitorCount(countResponse.data.total_visits);
+      } catch (e) {
+        console.error('Error getting visitor count:', e);
+      }
+    }
+  };
+
+  const handleSubscribe = async (e) => {
+    e.preventDefault();
+    if (!email) {
+      toast.error(t('enterEmailAddress', language));
+      return;
+    }
+
+    setSubscribing(true);
+    try {
+      await axios.post(`${API}/subscribe`, { email });
+      setSubscribed(true);
+      setEmail("");
+      toast.success(t('subscriptionSuccess', language));
+    } catch (error) {
+      const message = error.response?.data?.detail || t('subscriptionError', language);
+      toast.error(message);
+    } finally {
+      setSubscribing(false);
+    }
+  };
   
   return (
     <footer className="bg-emerald-900 text-white py-8 mt-16">
       <div className="container mx-auto px-4">
         <div className="flex flex-col gap-8">
+          {/* Subscription & Visitor Count Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-emerald-700">
+            {/* Email Subscription */}
+            <div className="bg-emerald-800/50 p-6 rounded-xl">
+              <div className="flex items-center gap-2 mb-3">
+                <Mail className="w-5 h-5 text-emerald-300" />
+                <h3 className="font-semibold text-lg">{t('subscribeForUpdates', language)}</h3>
+              </div>
+              <p className="text-emerald-200 text-sm mb-4">{t('subscribeDescription', language)}</p>
+              
+              {!subscribed ? (
+                <form onSubmit={handleSubscribe} className="flex gap-2">
+                  <Input
+                    data-testid="subscribe-email-input"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t('enterYourEmail', language)}
+                    className="flex-1 bg-white/10 border-emerald-600 text-white placeholder:text-emerald-300"
+                  />
+                  <Button
+                    data-testid="subscribe-button"
+                    type="submit"
+                    disabled={subscribing}
+                    className="bg-emerald-500 hover:bg-emerald-400 text-white px-4"
+                  >
+                    {subscribing ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )}
+                  </Button>
+                </form>
+              ) : (
+                <div className="flex items-center gap-2 text-emerald-300">
+                  <CheckCircle className="w-5 h-5" />
+                  <span>{t('thankYouSubscribing', language)}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Visitor Counter */}
+            <div className="bg-emerald-800/50 p-6 rounded-xl flex flex-col items-center justify-center">
+              <div className="flex items-center gap-2 mb-2">
+                <Users className="w-5 h-5 text-emerald-300" />
+                <h3 className="font-semibold text-lg">{t('totalVisitors', language)}</h3>
+              </div>
+              <div className="text-4xl font-bold text-emerald-300">
+                {visitorCount.toLocaleString('en-IN')}
+              </div>
+              <p className="text-emerald-200 text-sm mt-1">{t('visitorsMessage', language)}</p>
+            </div>
+          </div>
+
           {/* Top Section */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex items-center gap-2">

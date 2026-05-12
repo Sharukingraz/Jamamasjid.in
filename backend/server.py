@@ -230,6 +230,24 @@ class GoogleUser(BaseModel):
     picture: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+# Email Subscription Model
+class EmailSubscription(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    subscribed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    active: bool = True
+
+class SubscribeRequest(BaseModel):
+    email: str
+
+# Visitor Counter Model
+class VisitorCount(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = "visitor_counter"
+    total_visits: int = 0
+    last_updated: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 class UserSession(BaseModel):
     model_config = ConfigDict(extra="ignore")
     user_id: str
@@ -1054,7 +1072,78 @@ async def get_all_salah_progress(username: str = Depends(verify_token)):
     
     return result
 
-# Include the router in the main app
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# Email Subscription endpoints
+@api_router.post("/subscribe")
+async def subscribe_email(data: SubscribeRequest):
+    """Public: Subscribe email for updates"""
+    import re
+    # Validate email format
+    email_regex = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    if not re.match(email_regex, data.email):
+        raise HTTPException(status_code=400, detail="Invalid email format")
+    
+    # Check if already subscribed
+    existing = await db.email_subscriptions.find_one({"email": data.email.lower()})
+    if existing:
+        if existing.get("active"):
+            raise HTTPException(status_code=400, detail="Email already subscribed")
+        else:
+            # Reactivate subscription
+            await db.email_subscriptions.update_one(
+                {"email": data.email.lower()},
+                {"$set": {"active": True, "subscribed_at": datetime.now(timezone.utc).isoformat()}}
+            )
+            return {"message": "Subscription reactivated successfully"}
+    
+    # Create new subscription
+    subscription = EmailSubscription(email=data.email.lower())
+    doc = subscription.model_dump()
+    doc['subscribed_at'] = doc['subscribed_at'].isoformat()
+    await db.email_subscriptions.insert_one(doc)
+    return {"message": "Subscribed successfully"}
+
+@api_router.get("/admin/subscribers")
+async def get_all_subscribers(username: str = Depends(verify_token)):
+    """Admin: Get all email subscribers"""
+    subscribers = await db.email_subscriptions.find({}, {"_id": 0}).sort("subscribed_at", -1).to_list(1000)
+    return subscribers
+
+@api_router.delete("/admin/subscribers/{subscriber_id}")
+async def delete_subscriber(subscriber_id: str, username: str = Depends(verify_token)):
+    """Admin: Delete a subscriber"""
+    result = await db.email_subscriptions.delete_one({"id": subscriber_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Subscriber not found")
+    return {"message": "Subscriber deleted successfully"}
+
+# Visitor Counter endpoints
+@api_router.post("/track-visit")
+async def track_visit():
+    """Public: Track a page visit"""
+    result = await db.visitor_counter.find_one_and_update(
+        {"id": "visitor_counter"},
+        {"$inc": {"total_visits": 1}, "$set": {"last_updated": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+        return_document=True
+    )
+    return {"total_visits": result.get("total_visits", 1) if result else 1}
+
+@api_router.get("/visitor-count")
+async def get_visitor_count():
+    """Public: Get total visitor count"""
+    counter = await db.visitor_counter.find_one({"id": "visitor_counter"}, {"_id": 0})
+    if not counter:
+        return {"total_visits": 0}
+    return {"total_visits": counter.get("total_visits", 0)}
+
+# Include the router in the main app (must be after all endpoint definitions)
 app.include_router(api_router)
 
 app.add_middleware(
@@ -1064,13 +1153,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup_event():

@@ -53,6 +53,10 @@ Build a website for Khorad Masjid (located in Khorad Mahagama Godda, Jharkhand) 
    - All amounts in Indian Rupees (₹)
    - Admin can manage data from Admin Panel
 10. **Islamic Game Zone** - Coming soon placeholder after 30 Days Salah Challenge
+11. **Email Subscription** - Footer subscription form for updates
+    - Email validation and duplicate check
+    - Admin can view and manage all subscribers
+12. **Visitor Counter** - Tracks and displays total website visits in footer and admin panel
 8. **Mobile Menu** - Quran Class, Halaqah, Meeting Room, WhatsApp links
 9. **Masjid Gallery** - Public gallery page + Admin upload interface
 10. **Committee/Youth Group** - 21-member management with rank, phone, experience

@@ -98,6 +98,10 @@ const AdminDashboard = () => {
     event_expense: 0
   });
 
+  // Email Subscribers state
+  const [subscribers, setSubscribers] = useState([]);
+  const [visitorCount, setVisitorCount] = useState(0);
+
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
@@ -115,6 +119,8 @@ const AdminDashboard = () => {
     fetchUPISettings();
     fetchSalahProgress();
     fetchDonations();
+    fetchSubscribers();
+    fetchVisitorCount();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
@@ -628,6 +634,37 @@ const AdminDashboard = () => {
     }
   };
 
+  // Subscribers functions
+  const fetchSubscribers = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/subscribers`, getAuthHeaders());
+      setSubscribers(response.data);
+    } catch (error) {
+      console.error('Error fetching subscribers:', error);
+    }
+  };
+
+  const deleteSubscriber = async (subscriberId) => {
+    if (!window.confirm('Are you sure you want to delete this subscriber?')) return;
+    try {
+      await axios.delete(`${API}/admin/subscribers/${subscriberId}`, getAuthHeaders());
+      toast.success('Subscriber deleted');
+      fetchSubscribers();
+    } catch (error) {
+      console.error('Error deleting subscriber:', error);
+      toast.error('Failed to delete subscriber');
+    }
+  };
+
+  const fetchVisitorCount = async () => {
+    try {
+      const response = await axios.get(`${API}/visitor-count`);
+      setVisitorCount(response.data.total_visits);
+    } catch (error) {
+      console.error('Error fetching visitor count:', error);
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin/login');
@@ -665,6 +702,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="registrations" className="flex-shrink-0">{t('registrations', language)}</TabsTrigger>
             <TabsTrigger value="donations" className="flex-shrink-0">{t('donationRecords', language)}</TabsTrigger>
             <TabsTrigger value="donation-analytics" className="flex-shrink-0">{t('donationAnalytics', language)}</TabsTrigger>
+            <TabsTrigger value="subscribers" className="flex-shrink-0">{t('subscribers', language)}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="urgent-message">
@@ -1980,6 +2018,66 @@ const AdminDashboard = () => {
                 >
                   {t('saveAnalytics', language)}
                 </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="subscribers">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-emerald-700" />
+                  {t('subscribers', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <p className="text-sm text-slate-600">{t('manageSubscribers', language)}</p>
+                
+                {/* Stats */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-200 text-center">
+                    <p className="text-3xl font-bold text-emerald-800">{subscribers.length}</p>
+                    <p className="text-sm text-emerald-600">{t('totalSubscribers', language)}</p>
+                  </div>
+                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 text-center">
+                    <p className="text-3xl font-bold text-blue-800">{visitorCount.toLocaleString('en-IN')}</p>
+                    <p className="text-sm text-blue-600">{t('totalVisitors', language)}</p>
+                  </div>
+                </div>
+
+                {/* Subscribers List */}
+                <div className="space-y-3">
+                  {subscribers.length === 0 ? (
+                    <div className="text-center py-8 text-slate-500">
+                      <Users className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                      <p>{t('noSubscribersYet', language)}</p>
+                    </div>
+                  ) : (
+                    subscribers.map((subscriber) => (
+                      <div 
+                        key={subscriber.id}
+                        data-testid={`subscriber-${subscriber.id}`}
+                        className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-lg"
+                      >
+                        <div>
+                          <p className="font-medium text-slate-800">{subscriber.email}</p>
+                          <p className="text-sm text-slate-500">
+                            {t('subscribedOn', language)}: {new Date(subscriber.subscribed_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <Button
+                          data-testid={`delete-subscriber-${subscriber.id}`}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => deleteSubscriber(subscriber.id)}
+                          className="text-red-600 border-red-300 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
