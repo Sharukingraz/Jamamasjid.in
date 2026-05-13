@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle, IndianRupee, Calendar, BarChart3, MessageSquareQuote } from "lucide-react";
+import { Clock, Image, LogOut, Plus, Trash2, Users, Eye, EyeOff, Images, User, Star, Phone, Briefcase, Edit2, AlertCircle, IndianRupee, Calendar, BarChart3, MessageSquareQuote, MessageCircleQuestion, Reply } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -114,6 +114,12 @@ const AdminDashboard = () => {
   });
   const [editingQuote, setEditingQuote] = useState(null);
 
+  // Fatwa Questions state
+  const [fatwaQuestions, setFatwaQuestions] = useState([]);
+  const [replyingToFatwa, setReplyingToFatwa] = useState(null);
+  const [fatwaReply, setFatwaReply] = useState("");
+  const [fatwaFilter, setFatwaFilter] = useState("all"); // all, pending, answered
+
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
@@ -134,6 +140,7 @@ const AdminDashboard = () => {
     fetchSubscribers();
     fetchVisitorCount();
     fetchDailyQuotes();
+    fetchFatwaQuestions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
@@ -741,6 +748,73 @@ const AdminDashboard = () => {
     }
   };
 
+  // Fatwa Questions functions
+  const fetchFatwaQuestions = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/fatwa-questions`, getAuthHeaders());
+      setFatwaQuestions(response.data);
+    } catch (error) {
+      console.error('Error fetching fatwa questions:', error);
+    }
+  };
+
+  const updateFatwaStatus = async (questionId, status, answer = "") => {
+    try {
+      await axios.put(`${API}/admin/fatwa-questions/${questionId}`, 
+        { status, answer }, 
+        getAuthHeaders()
+      );
+      toast.success(t('fatwaStatusUpdated', language));
+      setReplyingToFatwa(null);
+      setFatwaReply("");
+      fetchFatwaQuestions();
+    } catch (error) {
+      console.error('Error updating fatwa status:', error);
+      toast.error('Failed to update fatwa status');
+    }
+  };
+
+  const deleteFatwaQuestion = async (questionId) => {
+    if (!window.confirm('Are you sure you want to delete this question?')) return;
+    try {
+      await axios.delete(`${API}/admin/fatwa-questions/${questionId}`, getAuthHeaders());
+      toast.success(t('fatwaDeleted', language));
+      fetchFatwaQuestions();
+    } catch (error) {
+      console.error('Error deleting fatwa question:', error);
+      toast.error('Failed to delete question');
+    }
+  };
+
+  const getCategoryLabel = (category, lang) => {
+    const categoryMap = {
+      prayer: t('fatwaCategoryPrayer', lang),
+      fasting: t('fatwaCategoryFasting', lang),
+      marriage: t('fatwaCategoryMarriage', lang),
+      business: t('fatwaCategoryBusiness', lang),
+      purification: t('fatwaCategoryPurification', lang),
+      other: t('fatwaCategoryOther', lang)
+    };
+    return categoryMap[category] || category;
+  };
+
+  const getCategoryColor = (category) => {
+    const colorMap = {
+      prayer: 'bg-blue-100 text-blue-800',
+      fasting: 'bg-amber-100 text-amber-800',
+      marriage: 'bg-pink-100 text-pink-800',
+      business: 'bg-green-100 text-green-800',
+      purification: 'bg-cyan-100 text-cyan-800',
+      other: 'bg-slate-100 text-slate-800'
+    };
+    return colorMap[category] || 'bg-slate-100 text-slate-800';
+  };
+
+  const filteredFatwaQuestions = fatwaQuestions.filter(q => {
+    if (fatwaFilter === "all") return true;
+    return q.status === fatwaFilter;
+  });
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin/login');
@@ -780,6 +854,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="donation-analytics" className="flex-shrink-0">{t('donationAnalytics', language)}</TabsTrigger>
             <TabsTrigger value="subscribers" className="flex-shrink-0">{t('subscribers', language)}</TabsTrigger>
             <TabsTrigger value="daily-quotes" className="flex-shrink-0">{t('dailyQuotes', language)}</TabsTrigger>
+            <TabsTrigger value="fatwa-queries" className="flex-shrink-0">{t('fatwaQueries', language)}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="urgent-message">
@@ -2320,6 +2395,182 @@ const AdminDashboard = () => {
                     ))
                   )}
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="fatwa-queries">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageCircleQuestion className="w-5 h-5 text-emerald-600" />
+                  {t('fatwaQueries', language)}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-slate-600 mb-4">{t('manageFatwaQueries', language)}</p>
+                
+                {/* Filter Tabs */}
+                <div className="flex gap-2 mb-4">
+                  <Button
+                    variant={fatwaFilter === "all" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setFatwaFilter("all")}
+                    className={fatwaFilter === "all" ? "bg-emerald-700" : ""}
+                  >
+                    {t('all', language)} ({fatwaQuestions.length})
+                  </Button>
+                  <Button
+                    variant={fatwaFilter === "pending" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setFatwaFilter("pending")}
+                    className={fatwaFilter === "pending" ? "bg-amber-600" : ""}
+                  >
+                    {t('pending', language)} ({fatwaQuestions.filter(q => q.status === "pending").length})
+                  </Button>
+                  <Button
+                    variant={fatwaFilter === "answered" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setFatwaFilter("answered")}
+                    className={fatwaFilter === "answered" ? "bg-green-600" : ""}
+                  >
+                    {t('answered', language)} ({fatwaQuestions.filter(q => q.status === "answered").length})
+                  </Button>
+                </div>
+
+                {filteredFatwaQuestions.length === 0 ? (
+                  <p className="text-slate-500 text-center py-8">{t('noFatwaQueries', language)}</p>
+                ) : (
+                  <div className="space-y-4 max-h-[600px] overflow-y-auto">
+                    {filteredFatwaQuestions.map((question) => (
+                      <div
+                        key={question.id}
+                        data-testid={`fatwa-question-${question.id}`}
+                        className={`p-4 rounded-lg border ${
+                          question.status === 'answered' 
+                            ? 'bg-green-50 border-green-200' 
+                            : 'bg-amber-50 border-amber-200'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2 flex-wrap">
+                              <span className={`text-xs font-semibold px-2 py-1 rounded ${
+                                question.status === 'answered' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}>
+                                {question.status === 'answered' ? t('answered', language) : t('pending', language)}
+                              </span>
+                              <span className={`text-xs font-semibold px-2 py-1 rounded ${getCategoryColor(question.category || 'other')}`}>
+                                {getCategoryLabel(question.category || 'other', language)}
+                              </span>
+                            </div>
+                            <p className="font-semibold text-slate-800">{question.name}</p>
+                            {question.email && (
+                              <p className="text-sm text-slate-500">{question.email}</p>
+                            )}
+                            <p className="text-xs text-slate-400 mt-1">
+                              {new Date(question.created_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div className="flex gap-2">
+                            {question.status === 'pending' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setReplyingToFatwa(question.id);
+                                  setFatwaReply(question.answer || "");
+                                }}
+                                className="text-emerald-600 hover:text-emerald-700"
+                              >
+                                <Reply className="w-4 h-4" />
+                              </Button>
+                            )}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteFatwaQuestion(question.id)}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        <div className="bg-white p-3 rounded border border-slate-200 mb-3">
+                          <p className="text-sm font-medium text-slate-500 mb-1">{t('yourQuestion', language)}:</p>
+                          <p className="text-slate-800">{question.question}</p>
+                        </div>
+                        
+                        {/* Reply Section */}
+                        {replyingToFatwa === question.id ? (
+                          <div className="space-y-3 mt-3 p-3 bg-white rounded border border-emerald-200">
+                            <label className="text-sm font-medium text-emerald-700">{t('yourAnswer', language)}</label>
+                            <Textarea
+                              data-testid={`fatwa-reply-${question.id}`}
+                              value={fatwaReply}
+                              onChange={(e) => setFatwaReply(e.target.value)}
+                              placeholder={t('enterYourAnswer', language)}
+                              className="min-h-[100px]"
+                            />
+                            <div className="flex gap-2">
+                              <Button
+                                data-testid={`submit-fatwa-reply-${question.id}`}
+                                onClick={() => updateFatwaStatus(question.id, "answered", fatwaReply)}
+                                className="bg-emerald-700 hover:bg-emerald-800"
+                                disabled={!fatwaReply.trim()}
+                              >
+                                {t('submitAnswer', language)}
+                              </Button>
+                              <Button
+                                variant="outline"
+                                onClick={() => {
+                                  setReplyingToFatwa(null);
+                                  setFatwaReply("");
+                                }}
+                              >
+                                {t('cancel', language)}
+                              </Button>
+                            </div>
+                          </div>
+                        ) : question.answer && (
+                          <div className="bg-emerald-50 p-3 rounded border border-emerald-200">
+                            <p className="text-sm font-medium text-emerald-700 mb-1">{t('answer', language)}:</p>
+                            <p className="text-slate-800">{question.answer}</p>
+                          </div>
+                        )}
+                        
+                        {/* Mark as pending button for answered questions */}
+                        {question.status === 'answered' && !replyingToFatwa && (
+                          <div className="mt-3 flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setReplyingToFatwa(question.id);
+                                setFatwaReply(question.answer || "");
+                              }}
+                              className="text-amber-600"
+                            >
+                              <Edit2 className="w-4 h-4 mr-1" />
+                              {t('editAnswer', language)}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => updateFatwaStatus(question.id, "pending", question.answer)}
+                              className="text-amber-600"
+                            >
+                              {t('markAsPending', language)}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

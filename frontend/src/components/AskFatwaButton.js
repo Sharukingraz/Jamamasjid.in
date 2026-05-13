@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { MessageCircleQuestion, X, Send } from "lucide-react";
+import { MessageCircleQuestion, X, Send, ChevronDown } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { useLanguage } from "../context/LanguageContext";
 import { t } from "../translations/translations";
 import { toast } from "sonner";
@@ -11,6 +12,15 @@ import axios from "axios";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+const FATWA_CATEGORIES = [
+  { value: "prayer", labelKey: "fatwaCategoryPrayer" },
+  { value: "fasting", labelKey: "fatwaCategoryFasting" },
+  { value: "marriage", labelKey: "fatwaCategoryMarriage" },
+  { value: "business", labelKey: "fatwaCategoryBusiness" },
+  { value: "purification", labelKey: "fatwaCategoryPurification" },
+  { value: "other", labelKey: "fatwaCategoryOther" }
+];
 
 const AskFatwaButton = () => {
   const { language } = useLanguage();
@@ -20,7 +30,8 @@ const AskFatwaButton = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    question: ""
+    question: "",
+    category: "other"
   });
 
   const handleSubmit = async (e) => {
@@ -44,7 +55,7 @@ const AskFatwaButton = () => {
   };
 
   const resetForm = () => {
-    setFormData({ name: "", email: "", question: "" });
+    setFormData({ name: "", email: "", question: "", category: "other" });
     setSubmitted(false);
     setIsOpen(false);
   };
@@ -115,6 +126,27 @@ const AskFatwaButton = () => {
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
                   placeholder={t('enterYourEmail', language)}
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  {t('fatwaCategory', language)} *
+                </label>
+                <Select 
+                  value={formData.category} 
+                  onValueChange={(value) => setFormData({...formData, category: value})}
+                >
+                  <SelectTrigger data-testid="fatwa-category-select" className="w-full">
+                    <SelectValue placeholder={t('selectCategory', language)} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FATWA_CATEGORIES.map((cat) => (
+                      <SelectItem key={cat.value} value={cat.value}>
+                        {t(cat.labelKey, language)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>

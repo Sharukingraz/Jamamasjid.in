@@ -280,6 +280,7 @@ class FatwaQuestion(BaseModel):
     name: str
     email: str = ""
     question: str
+    category: str = "other"  # prayer, fasting, marriage, business, purification, other
     status: str = "pending"  # pending, answered
     answer: str = ""
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -288,6 +289,11 @@ class FatwaQuestionCreate(BaseModel):
     name: str
     email: str = ""
     question: str
+    category: str = "other"
+
+class FatwaQuestionUpdate(BaseModel):
+    status: str  # pending, answered
+    answer: str = ""
 
 # Salah Challenge Models
 class SalahProgress(BaseModel):
@@ -1235,11 +1241,14 @@ async def get_all_fatwa_questions(username: str = Depends(verify_token)):
     return questions
 
 @api_router.put("/admin/fatwa-questions/{question_id}")
-async def update_fatwa_question(question_id: str, status: str, answer: str = "", username: str = Depends(verify_token)):
+async def update_fatwa_question(question_id: str, update_data: FatwaQuestionUpdate, username: str = Depends(verify_token)):
     """Admin: Update fatwa question status and answer"""
+    if update_data.status not in ["pending", "answered"]:
+        raise HTTPException(status_code=400, detail="Invalid status. Must be 'pending' or 'answered'")
+    
     result = await db.fatwa_questions.update_one(
         {"id": question_id},
-        {"$set": {"status": status, "answer": answer}}
+        {"$set": {"status": update_data.status, "answer": update_data.answer}}
     )
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="Question not found")
